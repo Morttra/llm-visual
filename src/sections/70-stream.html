@@ -1,0 +1,14 @@
+<h2 id="stream"><span class="sec-n">7</span>The stream that carries everything</h2>
+<p>No step in the model replaces a token's vector. Every attention head and every MLP computes a result and <em>adds</em> it to what is already there. The vector in a column is therefore a running sum: the embedding, plus what attention 1 found, plus what MLP 1 made of it, and so on. This running sum is the <strong>residual stream</strong>.</p>
+<p>Think of the stream as a notice board for the column. Each part reads the board and pins its own note to it. Later parts can read the notes of earlier ones. That is how the two layers of this model work together: one head in layer 1 writes “this belongs to Kari” into the stream, and the lookup head in layer 2 reads it.</p>
+
+<figure class="fig" id="fig-stream">
+  <div class="fig-body"></div>
+  <figcaption><b>Figure 12.</b> One column, step by step: what each step adds, the running sum afterwards, and the two likeliest next tokens if the model had to answer from the stream at that point.</figcaption>
+</figure>
+
+<p>Adding instead of replacing also matters for training. The learning signal has to travel from the output back to every weight. Because each step only adds to the stream, the signal has a direct path back through all the layers, however many there are. Before this idea, networks with dozens of layers were very hard to train (He et al., 2016).</p>
+<div class="note"><p><b>If you think in hardware.</b> The stream is a bus. Every part reads from it and writes to it, and no part is wired directly to another.</p></div>
+
+<h3>Layer normalisation</h3>
+<p>One more small part sits in front of every attention step, every MLP and the final read-out: <strong>layer normalisation</strong>. It shifts and scales a vector so that its numbers have mean 0 and spread 1, and then stretches each number by a learned factor. The parts read this normalised copy; the stream itself stays as it is. The purpose is to keep the numbers in a steady range from layer to layer, which again mostly helps training (Ba et al., 2016).</p>

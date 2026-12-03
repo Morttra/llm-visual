@@ -1,0 +1,43 @@
+<h2 id="check"><span class="sec-n">12</span>Check yourself</h2>
+<p>Answer each question out loud or on paper before you open it. The answers are short on purpose: this is roughly what a written answer needs to contain.</p>
+
+<div class="qa">
+<details class="more"><summary>In one sentence: what does a language model compute?</summary><div class="more-body">
+<p>Given a sequence of tokens, a probability for every token in its vocabulary of being the next one. Text is produced by drawing one token from that distribution, appending it, and running the model again.</p></div></details>
+
+<details class="more"><summary>What is a token, and why do large models use pieces of words?</summary><div class="more-body">
+<p>A token is the unit the text is cut into; each token is a number in a fixed vocabulary. With subword tokens (for example from byte-pair encoding, which keeps merging the most frequent pair of neighbours) a vocabulary of some tens of thousands of entries can still write any text: frequent words are a single token, rare and new words are spelled with several.</p></div></details>
+
+<details class="more"><summary>What is an embedding, and why does the model also need position information?</summary><div class="more-body">
+<p>An embedding is a learned vector for a token; the first step of the model replaces every token by its vector. Tokens that are used alike end up with similar vectors. Attention by itself ignores order, so a second signal that depends on the position has to be added (or built into attention). Without it, “Kari likes milk” and “milk likes Kari” would be the same input.</p></div></details>
+
+<details class="more"><summary>Explain attention with the words query, key and value.</summary><div class="more-body">
+<p>Each token computes three vectors from its current vector, using learned matrices: a query (what it is looking for), a key (what it can be found by) and a value (what it hands over). The reader's query is compared with the key of every token it may read, by dot product. The scores are divided by √d<sub>k</sub> and turned into weights with softmax, so they are positive and sum to 1. The result is the weighted sum of the values, and it is added to the reader's vector. In one line: softmax(Q·K<sup>T</sup> ∕ √d<sub>k</sub>)·V.</p></div></details>
+
+<details class="more"><summary>Why are the scores divided by √d<sub>k</sub>, and why is the future masked?</summary><div class="more-body">
+<p>Dot products of longer vectors come out larger, and large scores push softmax towards putting all weight on one token, where the gradients become tiny and learning stalls. Dividing by √d<sub>k</sub> keeps the scores in a useful range. The causal mask stops a token from reading later tokens. During training every position predicts its next token at once; without the mask the model could simply copy the answer.</p></div></details>
+
+<details class="more"><summary>What is an attention head, and why does a layer have several?</summary><div class="more-body">
+<p>A head is one complete lookup with its own learned query, key and value matrices. One lookup can only ask one question, so a layer runs several in parallel and adds all their results to the stream. Heads specialise. In the model on this page one head finds the name of the current sentence, and another uses that to fetch the matching drink.</p></div></details>
+
+<details class="more"><summary>What does the MLP do that attention cannot?</summary><div class="more-body">
+<p>Attention only moves and mixes information between tokens. The MLP works on each token's vector separately: it widens the vector, applies a non-linear curve, and narrows it again. That lets it compute new features from what attention gathered, and it is where much of a model's stored knowledge sits. It cannot see other tokens.</p></div></details>
+
+<details class="more"><summary>What is the residual stream, and what are residual connections and layer normalisation for?</summary><div class="more-body">
+<p>Every attention head and MLP adds its output to the token's vector instead of replacing it. The vector is a running sum, the residual stream, and later parts can read what earlier parts wrote. The additions give the learning signal a direct path back through all layers, which makes deep models trainable. Layer normalisation rescales the vector to mean 0 and spread 1 before each part reads it, which keeps the numbers stable.</p></div></details>
+
+<details class="more"><summary>What do temperature, top-k and top-p do?</summary><div class="more-body">
+<p>They change how a token is drawn from the model's output, not the model. Temperature divides the logits before softmax: low values favour the likeliest token (0 means always take it), high values flatten the distribution. Top-k keeps only the k likeliest tokens. Top-p keeps the smallest set of likeliest tokens whose probabilities reach p. Lower settings give predictable text, higher settings give varied text with more errors.</p></div></details>
+
+<details class="more"><summary>How does a language model get its weights? What are pre-training and fine-tuning?</summary><div class="more-body">
+<p>The weights start random. Training shows the model text and, at each position, measures the loss: minus the log of the probability it gave to the token that really came next (cross-entropy). Backpropagation works out how each weight affects the loss, and gradient descent moves each weight a little in the direction that lowers it. Pre-training does this on huge amounts of general text. Fine-tuning continues on a smaller, chosen set of examples to shape the behaviour, for instance to answer like an assistant.</p></div></details>
+
+<details class="more"><summary>What is the difference between an encoder and a decoder model?</summary><div class="more-body">
+<p>In a decoder (GPT-style) each token may read only earlier tokens; it is trained to predict the next token and can therefore generate text. In an encoder (BERT-style) each token reads the whole text in both directions; it is trained to fill in blanked-out tokens and is used to produce representations for search or classification. The original transformer had both, with cross-attention from the decoder to the encoder's output, for translation.</p></div></details>
+
+<details class="more"><summary>Why does a language model sometimes state wrong things with confidence?</summary><div class="more-body">
+<p>It always outputs a probability distribution and always picks something. If the answer is neither in the prompt nor reliably in the weights, it falls back on what was statistically usual in training, and that comes out as fluently as a correct answer. Nothing in the mechanism separates “I know this” from “this is the usual kind of thing to say here”. On this page: asked what Kari orders with no fact in the story, the model says tea.</p></div></details>
+
+<details class="more"><summary>What is retrieval-augmented generation, why does it help, and how can it still fail?</summary><div class="more-body">
+<p>Before the model answers, a search step retrieves passages related to the question from a document collection, and they are placed in the prompt. The model's attention can then copy the answer from the text instead of relying on its weights. It helps with private, recent or precise information. It fails if retrieval returns the wrong passages, if the relevant text does not fit the context window, or if the model does not use what it was given.</p></div></details>
+</div>

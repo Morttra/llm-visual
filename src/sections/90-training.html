@@ -1,0 +1,20 @@
+<h2 id="training"><span class="sec-n">9</span>Where the numbers come from</h2>
+<p>Everything so far relied on tables of learned numbers: the embeddings, the W<sub>Q</sub>, W<sub>K</sub>, W<sub>V</sub> and W<sub>O</sub> of every head, the MLPs. This model has <span data-spec="params"></span> of them. They are its <strong>weights</strong>, also called parameters. Nobody set them by hand. They start out random, and the model's answers start out as noise.</p>
+<p>Training repeats one small step. Show the model a story. At every position, look at the probability it gave to the token that really came next. The lower that probability, the larger the error: the <strong>loss</strong> is −log of that probability, averaged over all positions. Then work out, for every weight, whether a small change up or down would have made the loss smaller. That bookkeeping is called <strong>backpropagation</strong>. Finally, move every weight a small step in its helpful direction (<strong>gradient descent</strong>), and repeat with new stories.</p>
+
+<figure class="fig" id="fig-training">
+  <div class="fig-body"></div>
+  <figcaption><b>Figure 15.</b> The training of the model on this page, with the model saved at <span data-spec="ncks"></span> moments along the way. Choose a moment and the whole page switches to the model as it was then, so every figure above shows a half-trained model. The dashed line is the loss of a predictor that knows the rules of the toy language exactly.</figcaption>
+</figure>
+
+<p>Move through the saved models with <button class="btn small" type="button" data-preset="0">the first example</button> as the prompt, and three stages appear.</p>
+<ul>
+  <li><strong>By step 100 the model has the grammar.</strong> It knows that a name starts a sentence and that a drink follows <span class="t">orders</span>. But it gives all six drinks about the same chance, 14% each. It is not reading the story yet, and it gets one lookup in six right, which is what guessing gives.</li>
+  <li><strong>By step 400 it has found a shortcut:</strong> after <span class="t">orders</span>, take a drink that occurs in the story. With one drink in the story that is right eight times in ten. The first example has two, and the model is torn between them: 37% for milk, 39% for juice. On the lower chart this is the long flat stretch near 70%.</li>
+  <li><strong>Between step 1,500 and step 3,000 it learns whose drink is whose.</strong> Over those steps the first example goes from a coin flip to 99% milk. This is the two-step mechanism of section 5 taking shape: layer 1 marks every drink with its owner, and layer 2 matches on the mark.</li>
+</ul>
+<p>The loss curve barely shows that last stage. Lookups are only about 6% of all predictions in these stories, so the change that turns the model from a guesser into a reader moves the loss by a few hundredths. A falling loss tells you that a model is improving. It does not tell you what the model has learned.</p>
+<p>One more thing the curve cannot show: the result is not unique. Four models of this size were trained on stories like these, with different random starts and slightly different settings. All of them ended up answering 99% of lookups or more correctly, but three spread the work across their heads in ways that are much harder to describe. The model on this page is the one whose heads have the clearest jobs.</p>
+
+<p>Large language models are made in the same way, with a large part of the public internet and many books in place of toy stories. This phase is called <strong>pre-training</strong>, and its result is a model that continues text. A model meant for conversation is then trained further on examples of the behaviour that is wanted, which is called <strong>fine-tuning</strong>. That is how a text-continuer becomes an assistant that answers questions.</p>
+<p>Notice what is missing from this section. At no point was the model given a rule, a table of facts or a grammar. The lookup circuit of sections 4 and 5 was not designed. It is what gradient descent arrived at, because it lowers the loss.</p>

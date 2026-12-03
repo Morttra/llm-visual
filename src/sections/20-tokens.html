@@ -1,0 +1,20 @@
+<h2 id="tokens"><span class="sec-n">2</span>Text becomes tokens</h2>
+<p>The model never sees letters. Before anything else, the text is cut into <strong>tokens</strong>, and each token is replaced by its number in a fixed list, the <strong>vocabulary</strong>. From here on, the prompt is a list of numbers.</p>
+
+<figure class="fig" id="fig-tokens">
+  <div class="fig-body"></div>
+  <figcaption><b>Figure 2.</b> The prompt as the model receives it: one number per token. Below it, the complete vocabulary. Point at a token to find it in the list.</figcaption>
+</figure>
+
+<p>Two tokens are not words. <span class="t">&lt;s&gt;</span> marks the start of a story, so that even the first real word has something before it. <span class="t">&lt;end&gt;</span> is how the model stops: ending the text is just one more token it can predict.</p>
+
+<h3>Real models cut words into pieces</h3>
+<p>A vocabulary of whole words breaks down on real text. There are too many words, new ones appear every day, and a word that is not in the list cannot be read at all. Large models instead use some tens of thousands of <strong>subword tokens</strong>: common words get a token of their own, and rare words are spelled out with several smaller pieces.</p>
+<p>The usual way to choose the pieces is <strong>byte-pair encoding</strong> (BPE). Start with single characters. Count which two neighbours occur together most often, glue them into one new token, and repeat until the vocabulary is as large as you want.</p>
+
+<figure class="fig" id="fig-bpe">
+  <div class="fig-body"></div>
+  <figcaption><b>Figure 3.</b> Byte-pair encoding on a text of your choice. Each merge adds one token to the vocabulary and makes the text shorter. After a handful of merges, try a word the text never contained: it can still be written with the pieces.</figcaption>
+</figure>
+
+<p>This is why a language model can read a word it has never met, and why counting tokens is not the same as counting words. Limits and prices of language models are stated in tokens.</p>

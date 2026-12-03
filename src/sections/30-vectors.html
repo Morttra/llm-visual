@@ -1,0 +1,23 @@
+<h2 id="vectors"><span class="sec-n">3</span>Tokens become vectors</h2>
+<p>A token's number is only a label. Token 16 is not “more” than token 15. To compute with tokens, the model keeps a table with one row of <span data-spec="d"></span> numbers for every token in the vocabulary. Replacing each token by its row is the first step, and the row is called the token's <strong>embedding</strong>.</p>
+<p>A row of <span data-spec="d"></span> numbers is hard to read, so this page draws every vector as a strip of bars: one bar per number, up for positive, down for negative. You will see this shape in every figure from here on.</p>
+
+<figure class="fig" id="fig-embed">
+  <div class="fig-body"></div>
+  <figcaption><b>Figure 4.</b> The embedding table: every token and its vector. Rows of tokens in the current prompt are marked. Pick a token to see which others have the most similar vectors. On the right, all vectors are flattened onto the two directions along which they differ most.</figcaption>
+</figure>
+
+<p>Nobody arranged this table. The numbers were adjusted during training until prediction worked, and the map shows what came out. Some of it is easy to read. The six drinks sit together on one side and the six kinds of animals on the other, because within each group the words are used in the same way.</p>
+<p>Some of it is not what a person would have drawn. The names form a clump in between. And each verb sits on the side of the things it does <em>not</em> go with: <span class="t">likes</span> and <span class="t">orders</span> with the animals, <span class="t">keeps</span> and <span class="t">feeds</span> with the drinks. The vectors only have to make the later steps work. They do not have to look tidy. One row is almost empty. <span class="t">&lt;end&gt;</span> closes every story, so nothing ever has to be predicted from it, and training had no reason to touch its row.</p>
+<p>In large models trained on real text the same effect is much richer. Words that are used in similar ways get similar vectors, and that is the basis of searching by meaning instead of by exact words.</p>
+
+<h3>Where a token stands matters too</h3>
+<p>“Kari likes milk” and “milk likes Kari” contain the same tokens. The attention step in the next sections has no sense of order by itself: it treats the prompt as a bag of vectors. So the model keeps a second table, with one vector for each <em>position</em>, and adds it to the token's vector.</p>
+
+<figure class="fig" id="fig-position">
+  <div class="fig-body"></div>
+  <figcaption><b>Figure 5.</b> What enters the first layer: the vector for the token plus the vector for its position. Pick another token to see its sum.</figcaption>
+</figure>
+
+<p>From here on, each token is one vector of <span data-spec="d"></span> numbers. The rest of the model is a machine that rewrites these vectors, step by step, until the last one says what should come next.</p>
+<div class="note"><p><b>Variants.</b> This model learns its position vectors, as GPT-2 did. The original transformer computed them from sine and cosine waves, and many current models rotate the query and key vectors by an angle that depends on position instead of adding anything. The purpose is the same in all three.</p></div>

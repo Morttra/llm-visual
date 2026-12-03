@@ -1,0 +1,78 @@
+<h2 id="attention"><span class="sec-n">5</span>Attention: how tokens read each other</h2>
+<p>Take the last token of <button class="btn small" type="button" data-preset="0">the first example</button>, <span class="t">orders</span>. When it enters the model, its vector says two things: I am the word “orders”, and I stand at position 11. Nothing in it says milk. The answer sits in another column, seven tokens back. Attention is how it gets from there to here.</p>
+<p>Real language is full of the same problem. In “the river bank”, the vector for “bank” has to pick up “river” before it means the right thing. In “the cup did not fit in the box because it was too big”, the vector for “it” has to find the cup.</p>
+
+<h3>A lookup that is allowed to be vague</h3>
+<p>Attention is modelled on looking something up in a table. You come with a <span class="rq">query</span>: what you are looking for. Every entry in the table has a <span class="rk">key</span>, which says what the entry is about, and a <span class="rv">value</span>, which is what you get if that entry is chosen. An ordinary lookup returns the one value whose key equals your query.</p>
+<p>Attention softens this in two ways. Queries and keys are vectors, so a key can fit a query well, a little, or not at all. And instead of handing back one value, attention hands back a blend of all the values, each weighted by how well its key fitted.</p>
+
+<figure class="fig" id="fig-lookup">
+  <div class="fig-body"></div>
+  <figcaption><b>Figure 7.</b> A soft lookup with made-up vectors of only two numbers, so that it fits on a flat page. The first number says whom an entry is about, the second what kind of thing. Drag the blue query and watch the weights. This figure is not connected to the model; the next one is.</figcaption>
+</figure>
+
+<p>Two operations turn “how well does this key fit?” into a weight.</p>
+<ul>
+  <li>The fit is a <strong>dot product</strong>: multiply the query and the key number by number, then add everything up. The result is large when the two vectors point the same way, zero when they are at right angles, and negative when they point in opposite directions.</li>
+  <li><strong>Softmax</strong> turns the scores into weights that are positive and add up to 1: take <i>e</i> to the power of each score, then divide by the total. Because of the exponential, the best fit takes most of the weight. The sharpness slider multiplies every score before the softmax. Turn it up and the lookup becomes almost exact; turn it down and it just averages everything.</li>
+</ul>
+<div class="note"><p><b>If you think in signals.</b> A dot product is a correlation. Each key is a template, and the score measures how much of that template is present in the query. Softmax is then a soft version of “pick the channel with the strongest response”.</p></div>
+
+<h3>The same thing inside the model</h3>
+<p>In the model, nobody hands a token its query or labels the keys. Each token makes all three vectors itself, out of its own current vector <i>x</i>, by multiplying <i>x</i> with three tables of learned numbers: <span class="rq">q = W<sub>Q</sub>·x</span>, <span class="rk">k = W<sub>K</sub>·x</span> and <span class="rv">v = W<sub>V</sub>·x</span>. What a query asks for, and what a key advertises, is whatever training found useful.</p>
+
+<figure class="fig" id="fig-head">
+  <div class="fig-body"></div>
+  <figcaption><b>Figure 8.</b> One lookup, with the real numbers from the model: one token reads the tokens before it, in one attention head. Step through it, or pick another reader or head. Every strip is a vector of <span data-spec="dh"></span> numbers.</figcaption>
+</figure>
+
+<p>These steps are all there is to the formula you will find in every textbook:</p>
+<p class="formula" aria-label="Attention of Q, K and V equals softmax of Q times K transposed, divided by the square root of d k, times V">Attention(<span class="rq">Q</span>, <span class="rk">K</span>, <span class="rv">V</span>) = softmax( <span class="rq">Q</span>·<span class="rk">K</span><sup>T</sup> ∕ √d<sub>k</sub> ) · <span class="rv">V</span></p>
+<p><span class="rq">Q</span>·<span class="rk">K</span><sup>T</sup> is the table of every query's dot product with every key, computed in one go. Dividing by √d<sub>k</sub> is step 3, softmax is step 5, and the multiplication by <span class="rv">V</span> is the weighted mix of step 6. Here d<sub>k</sub> is the length of the query and key vectors, <span data-spec="dh"></span> in this model.</p>
+
+<details class="more">
+  <summary>Why divide by √d<sub>k</sub>?</summary>
+  <div class="more-body">
+    <p>A dot product over more numbers tends to come out larger. Large scores make softmax put nearly all the weight on one token. In that state, small changes to the learned numbers barely change the output, so training has almost nothing to steer by. Dividing by the square root of the vector length keeps the scores in a workable range. This is the reason the original paper gives.</p>
+  </div>
+</details>
+<details class="more">
+  <summary>Why hide the future?</summary>
+  <div class="more-body">
+    <p>During training the model predicts the next token at every position of a story at the same time. If <span class="t">likes</span> were allowed to read the token after it, it would copy the answer and learn nothing. So every token may read only itself and what came before. This is called a <strong>causal mask</strong>, and it is why the lines in Figure 6 only run from left to right. Models built to understand a text rather than continue it, such as BERT, leave the mask out and let every token read in both directions.</p>
+  </div>
+</details>
+
+<h3>Every token does this at once</h3>
+<p>Figure 8 followed one reader. In the model every token does its lookup at the same moment. The result is a square table of weights: one row for each token that reads, one column for each token that can be read.</p>
+
+<figure class="fig" id="fig-matrix">
+  <div class="fig-body"></div>
+  <figcaption><b>Figure 9.</b> The attention weights of all four heads for the current prompt. Each row is one token's lookup and adds up to 100%. A stronger square means more weight. The empty triangle is the future, which no token may read. Pick a head to enlarge it; pick a row to make that token the reader in the other figures.</figcaption>
+</figure>
+
+<h3>Several heads, each with its own question</h3>
+<p>One lookup can ask only one question. So a layer runs several of them side by side, each with its own W<sub>Q</sub>, W<sub>K</sub> and W<sub>V</sub>. They are called <strong>heads</strong>, and their results are all added into the stream. This model has <span data-spec="hpl"></span> heads in each layer; the smallest GPT-2 has twelve.</p>
+<p>Nobody gave the heads their jobs. These are the jobs training settled on in this model:</p>
+<div id="head-jobs" class="jobs"></div>
+
+<p><strong>The lookup takes both layers.</strong> Consider what head 2.2 needs. Its query has to say “a drink of Kari's”, but the token that asks is <span class="t">orders</span>, and nothing in that word says Kari. The key of <span class="t">milk</span> has to say “I am Kari's”, and the word milk does not say that either. Both pieces are put in place one layer earlier by head 1.1, which copies the name into <span class="t">orders</span> and into <span class="t">milk</span>. Only then can the query and the key match.</p>
+<p>This is the reason transformers stack layers. A head in the first layer can only compare the words themselves. A head in a later layer can ask about what earlier layers have worked out.</p>
+
+<h3>Take a part out</h3>
+<p>Seeing where a head looks does not prove that the look matters. The test is to remove the head and see what breaks. Each experiment below sets up a prompt and, if it says so, switches a part off. A part that is switched off still computes, but what it would add to the stream is thrown away.</p>
+<p>Experiments 6 and 7 are the important ones. The first removes the lookup itself. The second removes only the mark that layer 1 leaves on one word, and that is enough to send the lookup to the wrong drink.</p>
+
+<figure class="fig" id="fig-bench">
+  <div class="fig-body"></div>
+  <figcaption><b>Figure 10.</b> A test bench. Choose an experiment, or switch parts off yourself and change words in the prompt. The bars show the model's answer; the tick marks the answer the rules of the toy language call for.</figcaption>
+</figure>
+
+<h3>What to remember about attention</h3>
+<ul>
+  <li>It is the only step in which tokens exchange information.</li>
+  <li>Each token asks with a <span class="rq">query</span>, is found by its <span class="rk">key</span>, and hands over its <span class="rv">value</span>. Dot product, softmax, weighted sum.</li>
+  <li>It moves and mixes what is already in the columns. Making something new out of that is the job of the next part, the MLP.</li>
+  <li>Every token is compared with every token before it, so the work grows with the square of the prompt's length. That is one reason why the length of a prompt has a limit.</li>
+</ul>
+<div class="note"><p><b>Self-attention and cross-attention.</b> Everything above is <em>self</em>-attention: the tokens of one text read each other. The original transformer, built for translation, also has <em>cross</em>-attention, in which the tokens of the output read the tokens of the input. The mechanism is the same; only the keys and values come from somewhere else.</p></div>

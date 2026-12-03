@@ -1,0 +1,25 @@
+<h2 id="job"><span class="sec-n">1</span>The one thing it does</h2>
+<p>A language model does one thing. You give it some text, and it gives every token in its vocabulary a probability of coming next. Everything a chatbot writes comes from repeating that step: pick a token, add it to the text, ask again.</p>
+<p>The model on this page works the same way, on a tiny language. It knows <span data-spec="vocab"></span> tokens and writes little stories about six people, what they drink and which animals they keep.</p>
+
+<figure class="fig" id="fig-keyboard">
+  <div class="fig-body"></div>
+  <figcaption><b>Figure 1.</b> The whole vocabulary as a keyboard. The bar on each key is the model's probability that this token comes next. Press a key to add its token to the prompt, or let the model pick. The small tick shows what the true rules of the toy language say; the model never saw those rules, only example stories.</figcaption>
+</figure>
+
+<p>Build this prompt one key at a time: <span class="prompt-inline">Kari likes milk . Ola likes juice . Kari orders</span>. Watch the row of drinks. After <span class="t">likes</span> any drink is possible, so the bars are flat. After the final <span class="t">orders</span> the model is all but certain that <span class="t">milk</span> comes next.</p>
+<p>That certainty is the interesting part. Nothing stored in the model says that Kari likes milk. You made it up a moment ago. To answer, the model has to look back into the text, find the right sentence among the others, and copy one word out of it. The part that does the looking is called <strong>attention</strong>, and most of this page is about it.</p>
+
+<details class="more">
+  <summary>The rules of the toy language</summary>
+  <div class="more-body">
+    <ul>
+      <li>A story is a few sentences of four tokens each: a name, a verb, a thing, a full stop.</li>
+      <li><span class="t">likes</span> states what someone drinks and <span class="t">keeps</span> states which animals they have. What gets stated is picked at random.</li>
+      <li>Once that is stated, later sentences about the same person use <span class="t">orders</span> or <span class="t">feeds</span>, and they must repeat the same drink or animals. Stories never contradict themselves.</li>
+      <li>Sometimes a story says <span class="t">orders</span> or <span class="t">feeds</span> with nothing stated first. Then habit decides: each person has a usual drink and usual animals, used 80% of the time. Kari usually orders tea.</li>
+      <li>People already in the story are twice as likely to come up again. After two sentences a story may end.</li>
+    </ul>
+    <p>The model was never given these rules. It was shown stories and trained to predict the next token. Everything it does, it worked out from that.</p>
+  </div>
+</details>

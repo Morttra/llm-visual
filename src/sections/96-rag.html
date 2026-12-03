@@ -1,0 +1,17 @@
+<h2 id="rag"><span class="sec-n">11</span>Why putting text in the prompt works</h2>
+<p>A trained model has two sources for an answer. One is its weights: what it absorbed during training, frozen at the moment training stopped. The other is the prompt: whatever text is in front of it right now. You have watched this model use both. Asked what Kari orders with nothing else to go on, it answers from habit. Give it one sentence about Kari and it reads the answer from the text instead.</p>
+
+<figure class="fig" id="fig-rag">
+  <div class="fig-body"></div>
+  <figcaption><b>Figure 17.</b> The same question to the same model, without and with a relevant sentence in the prompt.</figcaption>
+</figure>
+
+<p><strong>Retrieval-augmented generation</strong> (RAG) is this idea used on purpose. Before the model is asked, a search step finds passages that are likely to hold the answer, in a collection of documents that the model typically never saw in training. The passages are pasted into the prompt ahead of the question. The model's weights do not change. What changes is what its attention has to read.</p>
+<ol class="flow">
+  <li><b>Question</b> “What does Emil order?”</li>
+  <li><b>Retrieve</b> Search the documents for passages that fit the question, by matching words (such as TF-IDF or BM25) or by comparing embedding vectors.</li>
+  <li><b>Build the prompt</b> Passages first, then the question.</li>
+  <li><b>Generate</b> The model answers, and attention can copy from the passages.</li>
+</ol>
+<p>This explains both what RAG is good for and where it fails. It helps with anything the weights cannot hold: private documents, recent events, exact figures. It fails when the search step brings back the wrong passage, when the right passage does not fit into the context window, or when the model reads the passage and still follows its habit. In the test bench of Figure 10 you produced that last failure yourself by switching off the lookup head.</p>
+<div class="note"><p><b>Two kinds of embedding.</b> The vectors used for search in step 2 are not the token embeddings of section 3. They come from a separate model that turns a whole passage into a single vector, built so that passages with similar meaning get similar vectors. Similarity is usually measured with the cosine, which is a dot product of two vectors scaled to length 1.</p></div>

@@ -1,0 +1,35 @@
+<header class="wrap masthead" id="top">
+  <h1>A transformer, taken apart</h1>
+  <p class="lead">This page runs a real language model, small enough to see all of. Follow one prompt through every step, change it, and pull parts out to see what breaks.</p>
+  <ul class="spec" aria-label="The model on this page">
+    <li><b data-spec="vocab"></b> tokens</li>
+    <li><b data-spec="layers"></b> layers</li>
+    <li><b data-spec="heads"></b> attention heads</li>
+    <li><b data-spec="params"></b> weights</li>
+    <li>runs in your browser, nothing is sent anywhere</li>
+  </ul>
+  <nav class="toc" aria-label="Contents">
+    <ol>
+      <li><a href="#job">The one thing it does</a></li>
+      <li><a href="#tokens">Text becomes tokens</a></li>
+      <li><a href="#vectors">Tokens become vectors</a></li>
+      <li><a href="#machine">The machine in one picture</a></li>
+      <li><a href="#attention">Attention</a></li>
+      <li><a href="#mlp">The MLP</a></li>
+      <li><a href="#stream">The residual stream</a></li>
+      <li><a href="#readout">From vector back to token</a></li>
+      <li><a href="#training">Where the numbers come from</a></li>
+      <li><a href="#scale">The same machine, much larger</a></li>
+      <li><a href="#rag">Why putting text in the prompt works</a></li>
+      <li><a href="#check">Check yourself</a></li>
+      <li><a href="#summary">The picture to redraw</a></li>
+      <li><a href="#sources">Sources</a></li>
+    </ol>
+  </nav>
+</header>
+
+<div class="promptbar" id="promptbar" role="region" aria-label="The prompt the model is reading">
+  <div class="promptbar-in"></div>
+</div>
+
+<main class="wrap">

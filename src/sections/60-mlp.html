@@ -1,0 +1,12 @@
+<h2 id="mlp"><span class="sec-n">6</span>The MLP: working alone</h2>
+<p>Attention moves information between columns, but it can only pass along and mix what is already there. To make something new out of what a token has gathered, each layer follows attention with a small, ordinary neural network: the <strong>MLP</strong> (multi-layer perceptron, also called the feed-forward layer).</p>
+<p>It does three things to the token's vector. It multiplies it up to <span data-spec="dmlp"></span> numbers. It passes each of those through a simple curve that lets positive numbers through and flattens negative ones. And it multiplies the result back down to <span data-spec="d"></span> numbers, which are added to the stream. Each of the <span data-spec="dmlp"></span> numbers in the middle is called a <strong>neuron</strong>, and a neuron is “on” when its number is clearly positive.</p>
+
+<figure class="fig" id="fig-mlp">
+  <div class="fig-body"></div>
+  <figcaption><b>Figure 11.</b> The MLP at work on one column. On the right: what the column would predict if the model stopped just before this MLP, and just after it.</figcaption>
+</figure>
+
+<p>The MLP is applied to every column separately, always with the same learned numbers. It cannot see any other token. Whatever it needs to know about the rest of the prompt must already have been brought into its column by attention.</p>
+<p id="mlp-walk">The right-hand side of Figure 11 shows the division of labour in this model. Take the last token of <button class="btn small" type="button" data-preset="0">the first example</button> and the MLP of layer 2. Just before it, the lookup head has delivered <span class="t">milk</span> into the column, but the vector is not yet a clear answer. The MLP turns “the drink marked Kari is this one” into a decisive push for that token.</p>
+<p>The MLPs are also where a model keeps what it knows without being told. Kari's habit of ordering tea is not written in any prompt. It is stored in the weights, and it comes out when the lookup finds nothing. In large models, about two thirds of the weights of every layer sit in the MLP: with the usual four-fold widening, an MLP has 8·d² weights against 4·d² for attention. Research that traced how GPT-style models recall facts about the world found the MLPs of the middle layers to be decisive (Meng et al., 2022).</p>

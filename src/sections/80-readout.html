@@ -1,0 +1,29 @@
+<h2 id="readout"><span class="sec-n">8</span>From vector back to token</h2>
+<p>After the last layer, every column holds a vector of <span data-spec="d"></span> numbers. To turn the last one into a prediction, the model compares it with one learned vector for each token of the vocabulary. The comparison is a dot product once more, and it gives one score per token. These scores are called <strong>logits</strong>.</p>
+<p>Softmax, the function that turned attention scores into weights, now turns the logits into probabilities. Then one token is drawn at random according to those probabilities and added to the prompt.</p>
+
+<h3>Temperature and its relatives</h3>
+<p>How the token is drawn can be adjusted without touching the model. The usual controls:</p>
+<ul>
+  <li><strong>Temperature</strong> divides every logit by a number <i>T</i> before the softmax. Below 1, the likeliest token gains; at 0 it is always chosen. Above 1, the probabilities even out and unlikely tokens get their chance.</li>
+  <li><strong>Top-k</strong> keeps only the <i>k</i> likeliest tokens and shares the probability among them.</li>
+  <li><strong>Top-p</strong> keeps the smallest group of likeliest tokens whose probabilities add up to at least <i>p</i>.</li>
+</ul>
+
+<figure class="fig" id="fig-readout">
+  <div class="fig-body"></div>
+  <figcaption><b>Figure 13.</b> The read-out for the current prompt: scores, the probabilities they give, and the probabilities after your settings. The figure says most when the model has a real choice to make, so load <button class="btn small" type="button" data-preset="3">a prompt with nothing to look up</button> first.</figcaption>
+</figure>
+
+<p>A low temperature makes a model predictable and repetitive. A high one makes it varied and more often wrong. Notice what these controls cannot do. They do not make the model know more. They only change how its uncertainty is turned into a choice.</p>
+
+<h3>One token at a time</h3>
+<p>The model never plans a sentence. It picks one token, the token is appended, and everything runs again on the longer prompt. A text is the trace this loop leaves behind.</p>
+<p>Running everything again for every token sounds wasteful. In practice it is not done that way. A token never reads later tokens, so nothing that was computed for the earlier columns can change when a token is added. Real systems keep the keys and values of all earlier tokens and compute only the new column.</p>
+
+<figure class="fig" id="fig-story">
+  <div class="fig-body"></div>
+  <figcaption><b>Figure 14.</b> Whole stories, written by the model from the start token. The bar under each token is the probability it had when it was picked: low where the story was free to go anywhere, high where the text already fixed the answer. Each sentence is checked against the story so far. Raise the temperature in Figure 13, or switch off a head in Figure 10, and count again.</figcaption>
+</figure>
+
+<p>Two details complete the loop. The model stops by picking <span class="t">&lt;end&gt;</span>, a token like any other. And it has position vectors for only <span data-spec="ctx"></span> positions, so it cannot read a prompt longer than that. Every language model has such a limit, its <strong>context window</strong>. For large models it is counted in hundreds of thousands of tokens.</p>

@@ -1,0 +1,21 @@
+<h2 id="machine"><span class="sec-n">4</span>The machine in one picture</h2>
+<p>Here is everything that happens between the prompt and the probabilities. Each token gets a column of its own, and its vector travels down that column. On the way the vector is rewritten by two kinds of step that take turns:</p>
+<ul>
+  <li><strong>Attention.</strong> Each token reads from the tokens before it. This is the only place where information moves from one column to another.</li>
+  <li><strong>MLP.</strong> Each token works on its own vector, alone. Nothing crosses between columns.</li>
+</ul>
+<p>One attention step followed by one MLP step is a <strong>layer</strong>, also called a block. This model has <span data-spec="layers"></span> layers; large models stack dozens. At the bottom, the vector in each column is turned into a prediction of the token that comes next in that column.</p>
+
+<figure class="fig" id="fig-machine">
+  <div class="fig-body"></div>
+  <figcaption><b>Figure 6.</b> The whole model at work on the current prompt. A line means “this token read from that one”, and it is stronger the more it read. Pick a token to follow its column. The lines that feed it stand out, and so do the lines that fed the tokens it read from in layer 2. On the right: the answer you would get by stopping at that point.</figcaption>
+</figure>
+
+<p id="machine-walk">Follow the last token of <button class="btn small" type="button" data-preset="0">the first example</button>, <span class="t">orders</span>. In layer 1 it reads the name that began its sentence, <span class="t">Kari</span>, so its vector now knows whose order this is. Stop there and its best guess is <span class="t">tea</span>, which is Kari's habit. In layer 2 it reads <span class="t">milk</span>, the one drink in the story that belongs to Kari, and the guess changes to <span class="t">milk</span>. (The other strong line in layer 2, to a full stop, comes from a head that has nothing to add here.)</p>
+<p>Now look at <span class="t">milk</span> itself in layer 1. It had read <span class="t">Kari</span> too, two tokens back. That earlier step marked this drink as Kari's, and it is why layer 2 could find it. Section 5 puts that claim to the test.</p>
+<p>Three things about this picture hold for every transformer of this kind.</p>
+<ul>
+  <li><strong>Lines only run from left to right.</strong> A token can read earlier tokens and itself, never later ones.</li>
+  <li><strong>The column is never replaced.</strong> Each step adds its result to the vector that is already there. This running sum is called the <strong>residual stream</strong>, and <a href="#stream">section 7</a> returns to it.</li>
+  <li><strong>The shape never changes.</strong> If the prompt has <i>T</i> tokens, then <i>T</i> vectors of <span data-spec="d"></span> numbers go into every step and <i>T</i> vectors of <span data-spec="d"></span> numbers come out. Only the final read-out turns each vector into <span data-spec="vocab"></span> scores, one per token of the vocabulary.</li>
+</ul>

@@ -1,0 +1,73 @@
+<h2 id="summary"><span class="sec-n">13</span>The picture to redraw</h2>
+<p>If you can draw this from memory and say one sentence about each box, you understand how the model works.</p>
+
+<figure class="fig" id="fig-summary">
+  <div class="fig-body">
+  <svg class="sm" viewBox="0 0 700 600" width="100%" role="img" aria-label="Schematic of a decoder-only transformer">
+    <defs><marker id="sm-a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="sm-ah"/></marker></defs>
+    <!-- the stream -->
+    <line class="sm-stream" x1="150" y1="64" x2="150" y2="118"/>
+    <line class="sm-stream" x1="150" y1="162" x2="150" y2="414" />
+    <line class="sm-stream" x1="150" y1="414" x2="150" y2="440" marker-end="url(#sm-a)"/>
+    <rect class="sm-box" x="40" y="22" width="220" height="42" rx="8"/><text class="sm-t" x="150" y="48" text-anchor="middle">prompt, cut into tokens</text>
+    <rect class="sm-box" x="40" y="118" width="220" height="44" rx="8"/><text class="sm-t" x="150" y="138" text-anchor="middle">token embedding</text><text class="sm-s" x="150" y="154" text-anchor="middle">+ position</text>
+    <text class="sm-s" x="162" y="96">one vector per token</text>
+    <!-- layer frame -->
+    <rect class="sm-layer" x="20" y="186" width="660" height="214" rx="12"/>
+    <text class="sm-s" x="34" y="390">one layer, repeated N times</text>
+    <!-- attention branch -->
+    <path class="sm-wire" d="M150 216 H330" marker-end="url(#sm-a)"/>
+    <rect class="sm-box sm-small" x="332" y="200" width="78" height="32" rx="6"/><text class="sm-s" x="371" y="220" text-anchor="middle">layer norm</text>
+    <path class="sm-wire" d="M410 216 H436" marker-end="url(#sm-a)"/>
+    <rect class="sm-box sm-att" x="438" y="196" width="226" height="64" rx="8"/><text class="sm-t" x="551" y="222" text-anchor="middle">attention (several heads)</text><text class="sm-s" x="551" y="240" text-anchor="middle">tokens read earlier tokens</text>
+    <path class="sm-wire" d="M551 260 V282 H166" marker-end="url(#sm-a)"/>
+    <circle class="sm-plus" cx="150" cy="282" r="14"/><text class="sm-pt" x="150" y="288" text-anchor="middle">+</text>
+    <!-- mlp branch -->
+    <path class="sm-wire" d="M150 312 H330" marker-end="url(#sm-a)"/>
+    <rect class="sm-box sm-small" x="332" y="296" width="78" height="32" rx="6"/><text class="sm-s" x="371" y="316" text-anchor="middle">layer norm</text>
+    <path class="sm-wire" d="M410 312 H436" marker-end="url(#sm-a)"/>
+    <rect class="sm-box" x="438" y="292" width="226" height="64" rx="8"/><text class="sm-t" x="551" y="318" text-anchor="middle">MLP</text><text class="sm-s" x="551" y="336" text-anchor="middle">each token on its own</text>
+    <path class="sm-wire" d="M551 356 V376 H166" marker-end="url(#sm-a)"/>
+    <circle class="sm-plus" cx="150" cy="376" r="14"/><text class="sm-pt" x="150" y="382" text-anchor="middle">+</text>
+    <text class="sm-s" x="132" y="246" text-anchor="end">residual</text><text class="sm-s" x="132" y="260" text-anchor="end">stream</text>
+    <!-- read-out -->
+    <rect class="sm-box" x="40" y="442" width="220" height="44" rx="8"/><text class="sm-t" x="150" y="462" text-anchor="middle">layer norm, then read-out</text><text class="sm-s" x="150" y="478" text-anchor="middle">one score (logit) per token</text>
+    <line class="sm-stream" x1="150" y1="486" x2="150" y2="512" marker-end="url(#sm-a)"/>
+    <rect class="sm-box" x="40" y="514" width="220" height="44" rx="8"/><text class="sm-t" x="150" y="534" text-anchor="middle">softmax (÷ temperature)</text><text class="sm-s" x="150" y="550" text-anchor="middle">probabilities</text>
+    <path class="sm-wire" d="M260 536 H330" marker-end="url(#sm-a)"/>
+    <rect class="sm-box" x="332" y="514" width="150" height="44" rx="8"/><text class="sm-t" x="407" y="541" text-anchor="middle">draw one token</text>
+    <path class="sm-wire sm-loop" d="M482 536 H690 V43 H262" marker-end="url(#sm-a)"/>
+    <text class="sm-s" x="586" y="528" text-anchor="middle">append it and run again</text>
+  </svg>
+  </div>
+  <figcaption><b>Figure 18.</b> A decoder-only transformer, the kind of model behind today's chat assistants. The vertical line is the residual stream of one token; every token has its own.</figcaption>
+</figure>
+
+<div class="lines">
+  <p><b>Tokens.</b> Text is cut into tokens; each is a number in a fixed vocabulary.</p>
+  <p><b>Embedding.</b> Each token becomes a learned vector; position information is added.</p>
+  <p><b>Attention.</b> softmax(<span class="rq">Q</span>·<span class="rk">K</span><sup>T</sup> ∕ √d<sub>k</sub>)·<span class="rv">V</span>. Each token asks with a query, is found by its key, hands over its value. The only step where tokens exchange information; the future is masked.</p>
+  <p><b>MLP.</b> Each token alone: widen, apply a non-linear curve, narrow. Computes on what attention gathered; holds much of the stored knowledge.</p>
+  <p><b>Residual stream.</b> Every part adds to the vector; nothing is replaced. Layer norm before each part.</p>
+  <p><b>Read-out.</b> Last vector → one logit per token → softmax(logits ∕ T) → draw a token → append → repeat.</p>
+  <p><b>Training.</b> Predict the next token; loss = −log p(correct token); backpropagation and gradient descent adjust all weights.</p>
+</div>
+
+<h3>Terms in Norwegian</h3>
+<p class="small">Common Norwegian equivalents. Several terms are usually left in English, and usage varies, so go by your lecture notes where they differ.</p>
+<div class="wide tablewrap">
+<table class="tbl gloss">
+  <tbody>
+    <tr><td>language model</td><td>språkmodell</td><td>attention, self-attention</td><td>oppmerksomhet, selvoppmerksomhet</td></tr>
+    <tr><td>token, tokenisation</td><td>token, tokenisering</td><td>query, key, value</td><td>spørring, nøkkel, verdi</td></tr>
+    <tr><td>vocabulary</td><td>vokabular</td><td>attention head</td><td>oppmerksomhetshode</td></tr>
+    <tr><td>embedding</td><td>embedding, vektorrepresentasjon</td><td>layer</td><td>lag</td></tr>
+    <tr><td>weights, parameters</td><td>vekter, parametere</td><td>residual connection</td><td>residualkobling</td></tr>
+    <tr><td>loss function, cross-entropy</td><td>tapsfunksjon, kryssentropi</td><td>layer normalisation</td><td>lagnormalisering</td></tr>
+    <tr><td>gradient descent</td><td>gradientnedstigning</td><td>context window</td><td>kontekstvindu</td></tr>
+    <tr><td>backpropagation</td><td>tilbakepropagering</td><td>temperature</td><td>temperatur</td></tr>
+    <tr><td>pre-training, fine-tuning</td><td>forhåndstrening, finjustering</td><td>encoder, decoder</td><td>enkoder, dekoder</td></tr>
+    <tr><td>hallucination</td><td>hallusinasjon</td><td>retrieval-augmented generation</td><td>RAG (usually left in English)</td></tr>
+  </tbody>
+</table>
+</div>
