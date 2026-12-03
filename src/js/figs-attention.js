@@ -141,13 +141,13 @@
 
   // ------------------------------------------- Figure 8: one head, one reader
   const STEPS = [
-    ['Make a query', (c) => ['The reading token turns its own vector ', el('i', { text: 'x' }), ' into a query: ', el('span', { class: 'rq', html: 'q = W<sub>Q</sub>·x' }), '. W', el('sub', { text: 'Q' }), ' is a table of learned numbers that belongs to this head. Read the query as the question this token asks.']],
-    ['Every token offers a key', () => ['Every token, the reader included, turns its vector into a key in the same way: ', el('span', { class: 'rk', html: 'k = W<sub>K</sub>·x' }), '. A key says what this token can be found by.']],
+    ['Make a query', (c) => ['The reading token turns its own vector ', el('i', { text: 'x' }), ' into a query: ', el('span', { class: 'rq', html: 'q = x·W<sub>Q</sub>' }), '. W', el('sub', { text: 'Q' }), ' is a table of learned numbers that belongs to this head. Read the query as the question this token asks.']],
+    ['Every token offers a key', () => ['Every token, the reader included, turns its vector into a key in the same way: ', el('span', { class: 'rk', html: 'k = x·W<sub>K</sub>' }), '. A key says what this token can be found by.']],
     ['Compare the query with each key', (c) => ['Multiply the query and a key number by number, add up, and divide by √' + c.dh + ' ≈ ' + Math.sqrt(c.dh).toFixed(1) + ': ', el('b', { text: 'score = q · k ∕ √d' }), '. A high score means “this is what I was looking for”. Pick a row to see its sum worked out below.']],
     ['Hide the future', (c) => [c.later ? c.later + (c.later === 1 ? ' token comes' : ' tokens come') + ' after the reader. Their scores are set to −∞, so they will get a weight of exactly 0.'
       : 'Tokens after the reader would get a score of −∞ and a weight of 0. This reader is the last token, so nothing is hidden. Pick an earlier reader to see the mask at work.']],
     ['Turn scores into weights', () => ['Softmax: ', el('b', { text: 'weight = e^score ∕ (sum of e^score over all rows)' }), '. The weights are positive and add up to 100%. These weights are what people mean by “the attention pattern”.']],
-    ['Collect the values', () => ['Every token also offers a value, ', el('span', { class: 'rv', html: 'v = W<sub>V</sub>·x' }), ': what it hands over when it is read. The reader takes all the values at once, each scaled by its weight, and adds them up.']],
+    ['Collect the values', () => ['Every token also offers a value, ', el('span', { class: 'rv', html: 'v = x·W<sub>V</sub>' }), ': what it hands over when it is read. The reader takes all the values at once, each scaled by its weight, and adds them up.']],
     ['Write the result into the stream', (c) => ['The mix goes through one more learned table, W', el('sub', { text: 'O' }), ', which turns it back into ' + c.D + ' numbers, and is ', el('b', { text: 'added' }), ' to the reader’s own vector: ', el('b', { html: 'x ← x + W<sub>O</sub>·mix' }), '. The reader now carries a piece of what it read.']],
   ];
 

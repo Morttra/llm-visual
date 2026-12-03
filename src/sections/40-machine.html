@@ -16,6 +16,6 @@
 <p>Three things about this picture hold for every transformer of this kind.</p>
 <ul>
   <li><strong>Lines only run from left to right.</strong> A token can read earlier tokens and itself, never later ones.</li>
-  <li><strong>The column is never replaced.</strong> Each step adds its result to the vector that is already there. This running sum is called the <strong>residual stream</strong>, and <a href="#stream">section 7</a> returns to it.</li>
+  <li><strong>The column is never replaced.</strong> Each step adds its result to the vector that is already there. This running sum is called the <strong>residual stream</strong>, and <a href="#stream">section 8</a> returns to it.</li>
   <li><strong>The shape never changes.</strong> If the prompt has <i>T</i> tokens, then <i>T</i> vectors of <span data-spec="d"></span> numbers go into every step and <i>T</i> vectors of <span data-spec="d"></span> numbers come out. Only the final read-out turns each vector into <span data-spec="vocab"></span> scores, one per token of the vocabulary.</li>
 </ul>

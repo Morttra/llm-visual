@@ -1,5 +1,5 @@
-<h2 id="check"><span class="sec-n">12</span>Check yourself</h2>
-<p>Answer each question out loud or on paper before you open it. The answers are short on purpose: this is roughly what a written answer needs to contain.</p>
+<h2 id="check"><span class="sec-n">14</span>Check yourself</h2>
+<p>Section 13 tests what can be marked by machine. These questions are for explaining in your own words. Answer each one out loud or on paper before you open it. The answers are short on purpose: this is roughly what a written answer needs to contain.</p>
 
 <div class="qa">
 <details class="more"><summary>In one sentence: what does a language model compute?</summary><div class="more-body">
@@ -16,6 +16,9 @@
 
 <details class="more"><summary>Why are the scores divided by √d<sub>k</sub>, and why is the future masked?</summary><div class="more-body">
 <p>Dot products of longer vectors come out larger, and large scores push softmax towards putting all weight on one token, where the gradients become tiny and learning stalls. Dividing by √d<sub>k</sub> keeps the scores in a useful range. The causal mask stops a token from reading later tokens. During training every position predicts its next token at once; without the mask the model could simply copy the answer.</p></div></details>
+
+<details class="more"><summary>Write attention as one formula with the mask, and say how large each table is.</summary><div class="more-body">
+<p>Z = softmax( Q·K<sup>T</sup> ∕ √d<sub>k</sub> + M ) · V, with Q = X·W<sub>Q</sub>, K = X·W<sub>K</sub> and V = X·W<sub>V</sub>. Every token is a row. For N tokens, Q and K are N × d<sub>k</sub> and V is N × d<sub>v</sub>. The scores Q·K<sup>T</sup>, the mask M and the attention matrix are all N × N, and Z is N × d<sub>v</sub>. M holds 0 where a token may read and −∞ for every later token. Softmax is taken row by row, so each row of the attention matrix adds up to 1. With several heads, each token's outputs from all heads are joined end to end and multiplied by W<sub>O</sub> before the result is added to the stream.</p></div></details>
 
 <details class="more"><summary>What is an attention head, and why does a layer have several?</summary><div class="more-body">
 <p>A head is one complete lookup with its own learned query, key and value matrices. One lookup can only ask one question, so a layer runs several in parallel and adds all their results to the stream. Heads specialise. In the model on this page one head finds the name of the current sentence, and another uses that to fetch the matching drink.</p></div></details>

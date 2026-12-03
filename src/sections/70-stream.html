@@ -1,4 +1,4 @@
-<h2 id="stream"><span class="sec-n">7</span>The stream that carries everything</h2>
+<h2 id="stream"><span class="sec-n">8</span>The stream that carries everything</h2>
 <p>No step in the model replaces a token's vector. Every attention head and every MLP computes a result and <em>adds</em> it to what is already there. The vector in a column is therefore a running sum: the embedding, plus what attention 1 found, plus what MLP 1 made of it, and so on. This running sum is the <strong>residual stream</strong>.</p>
 <p>Think of the stream as a notice board for the column. Each part reads the board and pins its own note to it. Later parts can read the notes of earlier ones. That is how the two layers of this model work together: one head in layer 1 writes “this belongs to Kari” into the stream, and the lookup head in layer 2 reads it.</p>
 

@@ -11,15 +11,19 @@ An interactive page that explains how a transformer language model works, with a
 3. Embeddings and position vectors
 4. The whole model in one picture: one column per token, attention lines between them
 5. Attention: a soft lookup you can drag, one head step by step with real numbers, all heads as tables, and a test bench where you switch parts off
-6. The MLP
-7. The residual stream and layer normalisation
-8. Logits, temperature, top-k, top-p, and whole stories written token by token
-9. Training, with the model saved at 15 moments so you can watch attention form
-10. How this compares to GPT-2 and GPT-3; encoder, decoder, encoder-decoder
-11. Why retrieval-augmented generation works
-12. Thirteen self-check questions with short model answers
-13. A one-page summary diagram and an English-Norwegian list of terms
-14. Sources
+6. Attention on paper: one head with three tokens and two numbers per vector, in the matrix form of the textbooks. Every table is on screen, every result shows the sum behind it and the Excel formula for it; the numbers can be changed or covered
+7. The MLP
+8. The residual stream and layer normalisation
+9. Logits, temperature, top-k, top-p, and whole stories written token by token
+10. Training, with the model saved at 15 moments so you can watch attention form
+11. How this compares to GPT-2 and GPT-3; encoder, decoder, encoder-decoder
+12. Why retrieval-augmented generation works
+13. Exam practice: fill-in calculations with fresh numbers, multi-select with minus points, ordering, matching and figure reading, each with a worked solution
+14. Fourteen self-check questions with short model answers
+15. A one-page summary diagram and an English-Norwegian list of terms
+16. Sources
+
+Sections 1 to 5 and 7 to 12 tell the story with a real model. Sections 6 and 13 are the same material at the level of a written exam: small numbers worked by hand.
 
 ## The model
 
@@ -69,8 +73,10 @@ src/
     model.js        the transformer's forward pass in plain JavaScript (full, and one token at a time)
     world.js        the rules of the toy language
     bpe.js          byte-pair encoding for the demo in section 2
+    paper.js        attention with small numbers: the arithmetic of the worksheet in section 6
+    quiz.js         the practice tasks of section 13: their text, numbers, answers and marking
     core.js         state, tooltips, shared drawing code
-    figs-*.js       the figures
+    figs-*.js       the figures (figs-paper.js draws the worksheet, figs-quiz.js the tasks)
   weights.json      the trained weights, 15 checkpoints
   fonts/            Atkinson Hyperlegible Next and Mono (SIL Open Font License)
 training/
@@ -82,7 +88,9 @@ training/
 tests/
   parity.js         JavaScript model against PyTorch reference outputs
   claims.js         every statement the page makes about the model's behaviour
+  paper.js          the worksheet and every practice task, recomputed a second way
   interact.mjs      presses every control in a headless browser
+  practice.mjs      works the worksheet and answers every practice task in a headless browser
 ```
 
 ## Change or rebuild
@@ -98,9 +106,12 @@ Run the checks (Node 18 or newer):
 ```bash
 node tests/parity.js      # JavaScript model = PyTorch model
 node tests/claims.js      # the page's statements about the model still hold
+node tests/paper.js       # worksheet arithmetic and all practice tasks have the right answers
 ```
 
-`tests/interact.mjs` needs Playwright (`npm install playwright && npx playwright install chromium`), then `node tests/interact.mjs`.
+`tests/interact.mjs` and `tests/practice.mjs` need Playwright (`npm install playwright && npx playwright install chromium`), then `node tests/interact.mjs` and `node tests/practice.mjs`.
+
+To add a practice task, write a generator in `src/js/quiz.js` and a reference answer for it in `tests/paper.js`. `App.practice.show('wsum', 1)` in the browser console opens one particular task.
 
 ## Train it again
 

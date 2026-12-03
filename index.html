@@ -768,6 +768,257 @@ ol.flow li b::before { content: counter(fl) ' '; color: var(--ink-3); font-varia
 .sm .sm-t { font-size: 14px; fill: var(--ink); font-family: var(--font); font-weight: 650; }
 .sm .sm-s { font-size: 12px; fill: var(--ink-2); font-family: var(--font); }
 
+/* ==========================================================================
+   Section 6, the worksheet: matrices with brackets, the sum behind each
+   number, and vectors drawn on a flat page. Same colour roles as the rest:
+   blue = query, orange = key, green = value, ink = everything else.
+   ========================================================================== */
+.pp-top { display: flex; flex-wrap: wrap; gap: 14px 30px; align-items: flex-end; justify-content: space-between; }
+.pp-actions { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; }
+.pp-check { display: inline-flex; gap: 7px; align-items: center; font-size: var(--fs-0); font-weight: 650; color: var(--ink-2); cursor: pointer; padding: 4px 6px 4px 0; }
+.pp-check input { width: 16px; height: 16px; accent-color: var(--ink); margin: 0; }
+.pp-no { font-style: italic; }
+
+/* the textbook formula; the part the current step works out is lit */
+.pp-formula { margin: 14px 0 0; padding: 10px 12px; font-size: var(--fs-3); text-align: center; border: 1px solid var(--line); border-radius: 10px; line-height: 1.7; }
+.pp-formula sub, .pp-formula sup { font-size: 0.66em; }
+.pf { opacity: 0.42; transition: opacity 0.15s; }
+.pf.on { opacity: 1; font-weight: 700; }
+
+.pp-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px 30px; margin-top: 20px; align-items: start; }
+.pp-main.side { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); }
+.pp-main.stack .pp-work { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 34px; align-items: start; }
+.pp-main.stack .pp-work.has-fig > .pp-fig { grid-column: 2; grid-row: 1 / span 2; margin-top: 2px; }
+.pp-main.stack .pp-work.has-fig > .pp-xl { grid-column: 1; }
+.pp-main.stack .pp-work:not(.has-fig) > .pp-xl { grid-column: 2; grid-row: 1; margin-top: 0; padding-top: 0; border-top: 0; }
+.pp-eq { padding-bottom: 6px; }
+.pp-row, .pp-eq1 { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 8px; }
+.pp-fan { display: grid; gap: 6px; }
+.pp-term { display: flex; align-items: center; gap: 8px; padding: 6px 10px 10px 4px; border-radius: 12px; border: 1px solid transparent; }
+.pp-term.on { border-color: var(--line-2); background: var(--surface-2); }
+.pp-op { padding-top: var(--pm-head, 50px); min-width: 20px; display: grid; justify-items: center; font-size: var(--fs-5); font-weight: 600; line-height: 1.15; color: var(--ink-2); white-space: nowrap; }
+.pp-op > span { font-size: var(--fs-1); font-weight: 650; color: var(--ink); }
+.pp-op > small { font-size: var(--fs-0); font-weight: 500; }
+.pp-op > .pp-arrow { font-size: var(--fs-4); font-weight: 400; color: var(--ink-2); }
+
+/* a matrix: a real table, brackets drawn with borders and four small ticks */
+.pm { --cw: 46px; --rh: 34px; --br: var(--ink); display: inline-block; flex: none; }
+.pm.wide { --cw: 56px; }
+.pm.q { --br: var(--q); } .pm.k { --br: var(--k); } .pm.v { --br: var(--v); }
+.pm-name { height: 24px; display: flex; gap: 8px; align-items: baseline; font-size: var(--fs-1); font-weight: 700; white-space: nowrap; }
+.pm.nocols > .pm-name { height: 50px; align-items: flex-end; padding-bottom: 7px; }
+.pm-name sup, .pm-name sub { font-size: 0.7em; }
+.pm-shape { font-size: var(--fs-0); font-weight: 500; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.pm-t { border-collapse: separate; border-spacing: 0; }
+.pm-t thead th, .pm-corner { height: 26px; padding: 0 2px 5px; font-size: 11.5px; font-weight: 600; color: var(--ink-2); text-align: center; vertical-align: bottom; white-space: nowrap; }
+.pm-t thead th.on { color: var(--ink); font-weight: 800; }
+.pm-rl { padding: 0 8px 0 0; text-align: right; font-weight: 400; white-space: nowrap; }
+.pm-rl .tok { font-size: 12.5px; padding: 3px 6px; }
+.pm-c { width: var(--cw); min-width: var(--cw); height: var(--rh); padding: 0; text-align: center; font-family: var(--mono); font-size: var(--fs-1); font-variant-numeric: tabular-nums; background-repeat: no-repeat; background-size: 7px 2px; }
+.pm-c.c0 { border-left: 2px solid var(--br); }
+.pm-c.c1 { border-right: 2px solid var(--br); }
+tr.first > .pm-c.c0 { background-image: linear-gradient(var(--br), var(--br)); background-position: left top; }
+tr.first > .pm-c.c1 { background-image: linear-gradient(var(--br), var(--br)); background-position: right top; }
+tr.last > .pm-c.c0 { background-image: linear-gradient(var(--br), var(--br)); background-position: left bottom; }
+tr.last > .pm-c.c1 { background-image: linear-gradient(var(--br), var(--br)); background-position: right bottom; }
+.pm-s, .pm-b { display: grid; place-items: center; width: 100%; height: var(--rh); font: inherit; color: inherit; }
+.pm-b { appearance: none; border: 0; background: transparent; cursor: pointer; border-radius: 7px; padding: 0; }
+.pm-b:hover { box-shadow: inset 0 0 0 1.5px var(--ink-3); }
+.pm-b:focus-visible { outline: 2px solid var(--q); outline-offset: -2px; }
+.pm-c.sel { background-color: var(--surface-2); }
+.pm-c.sel.strong > .pm-b, .pm-c.sel.strong > .pm-s { box-shadow: inset 0 0 0 2px var(--ink); border-radius: 7px; font-weight: 800; }
+.pm-c.hid > .pm-b { color: var(--ink-3); font-weight: 800; }
+.pm-c.zero, .pm-c.neg { color: var(--ink-3); }
+.pm-c.inf { font-weight: 800; }
+.pm-c.qrow { background-color: var(--q-wash); }
+.pm-c.kcol { background-color: var(--k-wash); }
+.pm-in { width: calc(var(--cw) - 8px); height: calc(var(--rh) - 8px); border: 1px solid var(--line-2); border-radius: 6px; background: var(--surface); color: var(--ink); font: inherit; text-align: center; padding: 0; appearance: textfield; -moz-appearance: textfield; }
+.pm-in::-webkit-outer-spin-button, .pm-in::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.pm-in:hover { border-color: var(--ink-3); }
+.pm-in:focus-visible { outline: 2px solid var(--q); outline-offset: 1px; border-color: var(--q); }
+
+/* the sum behind the number that is selected */
+.pp-work { background: var(--surface-2); border-radius: 12px; padding: 14px 16px 16px; font-size: var(--fs-1); min-width: 0; }
+.pp-work-h { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; font-size: var(--fs-2); font-weight: 750; }
+.pp-work-h .tok, .pp-work p .tok, .pp-sm .tok { font-size: 12.5px; padding: 2px 6px; background: var(--surface); }
+.pp-work p { margin: 8px 0 0; }
+.pp-calc { display: grid; gap: 1px; margin-top: 10px; font-family: var(--mono); overflow-wrap: anywhere; }
+.pp-calc-l { font-family: var(--font); font-size: var(--fs-0); font-weight: 650; color: var(--ink-2); }
+.pp-calc b { font-weight: 800; }
+.pp-fig { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px 14px; align-items: center; margin-top: 14px; }
+.pp-cap { margin: 0 !important; font-size: var(--fs-0); color: var(--ink-2); }
+.pp-plane { display: block; max-width: 100%; height: auto; background: var(--surface); border-radius: 10px; }
+.pp-plane .grid { stroke: var(--line); stroke-width: 1; }
+.pp-plane .ax { stroke: var(--line-2); stroke-width: 1.3; }
+.pp-plane .tick { font-size: 9.5px; fill: var(--ink-3); font-family: var(--font); }
+.pp-plane .hull { fill: var(--v); fill-opacity: 0.14; stroke: var(--v); stroke-opacity: 0.7; stroke-width: 1.3; stroke-linejoin: round; }
+.pp-plane .vec { --c: var(--ink); }
+.pp-plane .vec.q { --c: var(--q); } .pp-plane .vec.k { --c: var(--k); } .pp-plane .vec.v { --c: var(--v); }
+.pp-plane .vec line { stroke: var(--c); stroke-width: 2.4; stroke-linecap: round; }
+.pp-plane .vec polygon, .pp-plane .vec circle { fill: var(--c); }
+.pp-plane .vec.strong line { stroke-width: 3.6; }
+.pp-plane .vec.dim { opacity: 0.5; }
+.pp-plane .vec.z circle { stroke: var(--surface); stroke-width: 2; }
+.pp-plane .lab { font-size: 11.5px; font-weight: 650; font-family: var(--font); fill: var(--ink); paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round; }
+.pp-sm { border-collapse: collapse; margin-top: 10px; width: 100%; max-width: 360px; }
+.pp-sm th, .pp-sm td { padding: 4px 8px; text-align: right; font-variant-numeric: tabular-nums; }
+.pp-sm td { font-family: var(--mono); }
+.pp-sm thead th { font-size: var(--fs-0); font-weight: 650; color: var(--ink-2); border-bottom: 1px solid var(--line-2); }
+.pp-sm thead th sup { font-size: 0.7em; }
+.pp-sm tbody th { text-align: left; font-weight: 400; }
+.pp-sm tr.on > * { background: var(--surface); }
+.pp-sm tr.off { color: var(--ink-3); }
+.pp-sm tr.tot > * { border-top: 1px solid var(--line-2); color: var(--ink-2); }
+.pp-xl { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line-2); font-size: var(--fs-0); }
+.pp-xl-h { font-weight: 750; color: var(--ink-2); }
+.pp-xl-row { display: grid; grid-template-columns: 70px minmax(0, 1fr); gap: 8px; align-items: baseline; margin-top: 6px; color: var(--ink-2); }
+.pp-xl code { font-family: var(--mono); font-size: 12.5px; color: var(--ink); background: var(--surface); padding: 2px 6px; border-radius: 5px; overflow-wrap: anywhere; }
+.pp-xl code i { font-family: var(--font); font-style: italic; }
+.pp-xl-note { margin: 8px 0 0 !important; color: var(--ink-2); line-height: 1.6; }
+
+/* tables in the running text of sections 6 and 13 */
+.shapes { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: var(--fs-1); }
+.shapes th, .shapes td { padding: 8px 14px 8px 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+.shapes th:last-child, .shapes td:last-child { padding-right: 0; }
+.shapes thead th { font-size: var(--fs-0); font-weight: 650; color: var(--ink-2); border-bottom-color: var(--line-2); }
+.shapes td.n, .shapes th.n { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.shapes tbody th { font-weight: 700; }
+.shapes .what { display: block; margin-top: 1px; font-size: var(--fs-0); font-weight: 400; color: var(--ink-2); }
+.shapes sub, .shapes sup { font-size: 0.7em; }
+.formula.small { font-size: clamp(15px, 2.2vw, 19px); }
+
+@media (max-width: 900px) {
+  .pp-main.side, .pp-main.stack .pp-work { grid-template-columns: minmax(0, 1fr); }
+  .pp-main.stack .pp-work > .pp-fig, .pp-main.stack .pp-work > .pp-xl { grid-column: 1 !important; grid-row: auto !important; }
+  .pp-main.stack .pp-work.has-fig > .pp-fig { margin-top: 14px; }
+  .pp-main.stack .pp-work:not(.has-fig) > .pp-xl { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line-2); }
+}
+@media (max-width: 520px) {
+  .pm { --cw: 40px; --rh: 32px; }
+  .pp-fig { grid-template-columns: minmax(0, 1fr); }
+  .pp-term { padding-right: 4px; gap: 5px; }
+  .pm-rl { padding-right: 5px; }
+}
+/* a matrix with a single row needs the ticks of both the first and the last row */
+tr.first.last > .pm-c.c0 { background-image: linear-gradient(var(--br), var(--br)), linear-gradient(var(--br), var(--br)); background-position: left top, left bottom; }
+tr.first.last > .pm-c.c1 { background-image: linear-gradient(var(--br), var(--br)), linear-gradient(var(--br), var(--br)); background-position: right top, right bottom; }
+
+/* ==========================================================================
+   Section 13, exam practice. Green and red are used for right and wrong
+   only, and always next to a word or a mark that says the same thing.
+   ========================================================================== */
+.qz-top { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; justify-content: space-between; }
+.qz-prog { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; font-size: var(--fs-1); font-weight: 650; }
+.qz-dots { display: inline-flex; gap: 4px; }
+.qz-dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--line-2); }
+.qz-dots i.now { background: transparent; box-shadow: inset 0 0 0 2px var(--ink); }
+.qz-dots i.full { background: var(--good); }
+.qz-dots i.half { background: linear-gradient(90deg, var(--good) 50%, var(--line-2) 50%); }
+.qz-dots i.none { background: var(--bad); }
+.qz-pts { color: var(--ink-2); font-weight: 500; font-variant-numeric: tabular-nums; }
+.qz-card { margin-top: 16px; padding-top: 18px; border-top: 1px solid var(--line); max-width: 760px; }
+.qz-kind { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: baseline; font-size: var(--fs-0); }
+.qz-kind b { font-size: var(--fs-1); }
+.qz-kind i { color: var(--ink-2); }
+.qz-tag { padding: 1px 8px; border-radius: 999px; background: var(--warn-wash); color: var(--warn-ink); font-weight: 650; }
+.qz-topic { margin-left: auto; color: var(--ink-2); }
+.qz-q { margin-top: 12px; font-size: var(--fs-2); }
+.qz-q p { margin: 10px 0 0; }
+.qz-q > :first-child { margin-top: 0; }
+.qz-how { margin: 12px 0 0; font-size: var(--fs-0); }
+.qz-vecs { display: grid; gap: 5px; margin-top: 10px; font-family: var(--mono); font-size: var(--fs-1); }
+.qz-vec { display: flex; gap: 8px; align-items: center; }
+.qz-vec .tok { font-size: 12.5px; padding: 2px 6px; }
+.qz-vn { min-width: 1.9em; font-family: var(--font); font-weight: 700; }
+.qz-vn sub { font-size: 0.7em; }
+.qz-mat { margin-top: 10px; }
+.qz-bars { display: grid; gap: 6px; margin-top: 12px; max-width: 440px; }
+.qz-bar { display: grid; grid-template-columns: 72px minmax(0, 1fr) 40px; gap: 10px; align-items: center; font-size: var(--fs-0); }
+.qz-bar .tok { justify-self: start; font-size: 12.5px; padding: 3px 6px; }
+.qz-bar-t { height: 16px; }
+.qz-bar-t i { display: block; height: 100%; min-width: 2px; background: var(--ink); border-radius: 0 4px 4px 0; }
+.qz-bar .num { text-align: right; font-family: var(--mono); }
+.qz-fig { margin-top: 12px; }
+.qz-block { display: block; max-width: 100%; height: auto; background: var(--surface-2); border-radius: 12px; }
+.qz-block .ln { fill: none; stroke: var(--ink-2); stroke-width: 1.6; stroke-linejoin: round; }
+.qz-block .ln.stream { stroke: var(--ink); stroke-width: 3; }
+.qz-block .ln.other { stroke-dasharray: 4 4; }
+.qz-block .ln.lead { stroke: var(--ink-3); stroke-width: 1.2; }
+.qz-block .ah { fill: var(--ink-2); }
+.qz-block .bx { fill: var(--surface); stroke: var(--ink-2); stroke-width: 1.4; }
+.qz-block .bx.big { stroke: var(--ink); stroke-width: 2; }
+.qz-block .pl { fill: var(--surface); stroke: var(--ink); stroke-width: 2; }
+.qz-block text { font-family: var(--font); fill: var(--ink); }
+.qz-block .sm { font-size: 11.5px; fill: var(--ink-2); }
+.qz-block .lt { font-size: 17px; font-weight: 800; }
+.qz-block .plt { font-size: 15px; font-weight: 700; }
+
+.qz-ans { margin-top: 14px; display: grid; gap: 8px; }
+.qz-field { display: grid; grid-template-columns: minmax(120px, 190px) 112px minmax(0, 1fr); gap: 10px; align-items: center; font-size: var(--fs-1); }
+.qz-in { width: 100%; padding: 7px 10px; border: 1px solid var(--line-2); border-radius: 8px; background: var(--surface); color: var(--ink); font-family: var(--mono); font-size: var(--fs-2); }
+.qz-in:focus-visible, .qz-sel:focus-visible { outline: 2px solid var(--q); outline-offset: 1px; }
+.qz-in.ok, .qz-sel.ok { border-color: var(--good); }
+.qz-in.no, .qz-sel.no { border-color: var(--bad); }
+.qz-in:disabled, .qz-sel:disabled { opacity: 1; color: var(--ink); -webkit-text-fill-color: var(--ink); }
+.qz-mark { font-size: var(--fs-0); font-weight: 650; }
+.qz-mark.ok { color: var(--good-ink); }
+.qz-mark.no { color: var(--bad-ink); }
+.qz-mark.ok::before { content: '✓ '; }
+.qz-mark.no::before { content: '✗ '; }
+.qz-mark b { font-family: var(--mono); }
+.qz-opt { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 10px; align-items: start; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; font-size: var(--fs-1); }
+.qz-opt:hover { border-color: var(--ink-3); }
+.qz-opt input { width: 17px; height: 17px; margin: 2px 0 0; accent-color: var(--ink); }
+.qz-opt-t { display: grid; gap: 3px; }
+.qz-opt-n { font-size: var(--fs-0); font-weight: 650; }
+.qz-opt-why { font-size: var(--fs-0); color: var(--ink-2); }
+.qz-opt.ok { border-color: var(--good); }
+.qz-opt.no { border-color: var(--bad); }
+.qz-opt.miss { border-color: var(--good); border-style: dashed; }
+.qz-opt.ok .qz-opt-n, .qz-opt.miss .qz-opt-n { color: var(--good-ink); }
+.qz-opt.no .qz-opt-n { color: var(--bad-ink); }
+.qz-opt.ok .qz-opt-n::before, .qz-opt.miss .qz-opt-n::before { content: '✓ '; }
+.qz-opt.no .qz-opt-n::before { content: '✗ '; }
+.qz-order { margin: 0; padding: 0; list-style: none; counter-reset: qz; display: grid; gap: 6px; }
+.qz-order li { counter-increment: qz; display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 10px; align-items: center; margin: 0; padding: 8px 10px 8px 12px; border: 1px solid var(--line); border-radius: 10px; font-size: var(--fs-1); }
+.qz-order li::before { content: counter(qz); font-weight: 750; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.qz-order li.ok { border-color: var(--good); }
+.qz-order li.no { border-color: var(--bad); }
+.qz-move { display: inline-flex; gap: 4px; }
+.qz-pair { display: grid; grid-template-columns: minmax(110px, 210px) minmax(0, 1fr); gap: 6px 12px; align-items: center; font-size: var(--fs-1); }
+.qz-pair label { font-weight: 700; }
+.qz-pair .qz-mark { grid-column: 2; }
+.qz-pair .qz-mark b { font-family: var(--font); }
+.qz-sel { width: 100%; max-width: 100%; }
+.qz-res { margin-top: 16px; padding: 10px 14px; border-radius: 10px; font-size: var(--fs-1); background: var(--surface-2); border-left: 4px solid var(--ink-3); }
+.qz-res.ok { border-left-color: var(--good); }
+.qz-res.no { border-left-color: var(--bad); }
+.qz-why { margin-top: 14px; font-size: var(--fs-1); }
+.qz-why-h { font-size: var(--fs-0); font-weight: 750; color: var(--ink-2); }
+.qz-why p { margin: 6px 0 0; }
+.qz-why sup, .qz-q sup, .qz-ans sup { font-size: 0.7em; }
+.qz-why code { font-family: var(--mono); font-size: 0.9em; background: var(--surface-2); padding: 1px 5px; border-radius: 5px; overflow-wrap: anywhere; }
+.qz-next { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin-top: 16px; }
+.qz-read { font-size: var(--fs-0); }
+.qz-sum-n { font-size: var(--fs-4); }
+.qz-sum-n b { font-size: var(--fs-6); font-variant-numeric: tabular-nums; }
+.qz-sum-l { margin: 14px 0 0; padding: 0; list-style: none; display: grid; font-size: var(--fs-1); }
+.qz-sum-l li { display: grid; grid-template-columns: 12px minmax(110px, 170px) minmax(0, 1fr) auto; gap: 10px; align-items: baseline; margin: 0; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.qz-sum-l li::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--line-2); align-self: center; }
+.qz-sum-l li.ok::before { background: var(--good); }
+.qz-sum-l li.no::before { background: var(--bad); }
+.qz-sum-l li.half::before { background: linear-gradient(90deg, var(--good) 50%, var(--line-2) 50%); }
+.qz-sum-k { color: var(--ink-2); font-size: var(--fs-0); }
+@media (max-width: 560px) {
+  .qz-field { grid-template-columns: minmax(0, 1fr) 100px; }
+  .qz-field .qz-mark { grid-column: 1 / -1; }
+  .qz-pair { grid-template-columns: minmax(0, 1fr); }
+  .qz-pair .qz-mark { grid-column: 1; }
+  .qz-topic { margin-left: 0; width: 100%; }
+  .qz-sum-l li { grid-template-columns: 12px minmax(0, 1fr) auto; }
+  .qz-sum-k { display: none; }
+}
+
 </style>
 </head>
 <body>
@@ -788,12 +1039,14 @@ ol.flow li b::before { content: counter(fl) ' '; color: var(--ink-3); font-varia
       <li><a href="#vectors">Tokens become vectors</a></li>
       <li><a href="#machine">The machine in one picture</a></li>
       <li><a href="#attention">Attention</a></li>
+      <li><a href="#paper">Attention on paper</a></li>
       <li><a href="#mlp">The MLP</a></li>
       <li><a href="#stream">The residual stream</a></li>
       <li><a href="#readout">From vector back to token</a></li>
       <li><a href="#training">Where the numbers come from</a></li>
       <li><a href="#scale">The same machine, much larger</a></li>
       <li><a href="#rag">Why putting text in the prompt works</a></li>
+      <li><a href="#practice">Exam practice</a></li>
       <li><a href="#check">Check yourself</a></li>
       <li><a href="#summary">The picture to redraw</a></li>
       <li><a href="#sources">Sources</a></li>
@@ -896,7 +1149,7 @@ ol.flow li b::before { content: counter(fl) ' '; color: var(--ink-3); font-varia
 <p>Three things about this picture hold for every transformer of this kind.</p>
 <ul>
   <li><strong>Lines only run from left to right.</strong> A token can read earlier tokens and itself, never later ones.</li>
-  <li><strong>The column is never replaced.</strong> Each step adds its result to the vector that is already there. This running sum is called the <strong>residual stream</strong>, and <a href="#stream">section 7</a> returns to it.</li>
+  <li><strong>The column is never replaced.</strong> Each step adds its result to the vector that is already there. This running sum is called the <strong>residual stream</strong>, and <a href="#stream">section 8</a> returns to it.</li>
   <li><strong>The shape never changes.</strong> If the prompt has <i>T</i> tokens, then <i>T</i> vectors of <span data-spec="d"></span> numbers go into every step and <i>T</i> vectors of <span data-spec="d"></span> numbers come out. Only the final read-out turns each vector into <span data-spec="vocab"></span> scores, one per token of the vocabulary.</li>
 </ul>
 
@@ -921,7 +1174,7 @@ ol.flow li b::before { content: counter(fl) ' '; color: var(--ink-3); font-varia
 <div class="note"><p><b>If you think in signals.</b> A dot product is a correlation. Each key is a template, and the score measures how much of that template is present in the query. Softmax is then a soft version of “pick the channel with the strongest response”.</p></div>
 
 <h3>The same thing inside the model</h3>
-<p>In the model, nobody hands a token its query or labels the keys. Each token makes all three vectors itself, out of its own current vector <i>x</i>, by multiplying <i>x</i> with three tables of learned numbers: <span class="rq">q = W<sub>Q</sub>·x</span>, <span class="rk">k = W<sub>K</sub>·x</span> and <span class="rv">v = W<sub>V</sub>·x</span>. What a query asks for, and what a key advertises, is whatever training found useful.</p>
+<p>In the model, nobody hands a token its query or labels the keys. Each token makes all three vectors itself, out of its own current vector <i>x</i>, by multiplying <i>x</i> with three tables of learned numbers: <span class="rq">q = x·W<sub>Q</sub></span>, <span class="rk">k = x·W<sub>K</sub></span> and <span class="rv">v = x·W<sub>V</sub></span>. What a query asks for, and what a key advertises, is whatever training found useful.</p>
 
 <figure class="fig" id="fig-head">
   <div class="fig-body"></div>
@@ -931,6 +1184,7 @@ ol.flow li b::before { content: counter(fl) ' '; color: var(--ink-3); font-varia
 <p>These steps are all there is to the formula you will find in every textbook:</p>
 <p class="formula" aria-label="Attention of Q, K and V equals softmax of Q times K transposed, divided by the square root of d k, times V">Attention(<span class="rq">Q</span>, <span class="rk">K</span>, <span class="rv">V</span>) = softmax( <span class="rq">Q</span>·<span class="rk">K</span><sup>T</sup> ∕ √d<sub>k</sub> ) · <span class="rv">V</span></p>
 <p><span class="rq">Q</span>·<span class="rk">K</span><sup>T</sup> is the table of every query's dot product with every key, computed in one go. Dividing by √d<sub>k</sub> is step 3, softmax is step 5, and the multiplication by <span class="rv">V</span> is the weighted mix of step 6. Here d<sub>k</sub> is the length of the query and key vectors, <span data-spec="dh"></span> in this model.</p>
+<p>The formula is written for whole tables of numbers, and an exam can ask you to work it with small ones. <a href="#paper">Section 6</a> does that: the same six steps with three tokens and two numbers per vector, every sum written out.</p>
 
 <details class="more">
   <summary>Why divide by √d<sub>k</sub>?</summary>
@@ -954,7 +1208,7 @@ ol.flow li b::before { content: counter(fl) ' '; color: var(--ink-3); font-varia
 </figure>
 
 <h3>Several heads, each with its own question</h3>
-<p>One lookup can ask only one question. So a layer runs several of them side by side, each with its own W<sub>Q</sub>, W<sub>K</sub> and W<sub>V</sub>. They are called <strong>heads</strong>, and their results are all added into the stream. This model has <span data-spec="hpl"></span> heads in each layer; the smallest GPT-2 has twelve.</p>
+<p>One lookup can ask only one question. So a layer runs several of them side by side, each with its own W<sub>Q</sub>, W<sub>K</sub> and W<sub>V</sub>. They are called <strong>heads</strong>, and their results are all added into the stream. Textbooks say the results are joined end to end and then projected; <a href="#paper">section 6</a> shows that this is the same thing. This model has <span data-spec="hpl"></span> heads in each layer; the smallest GPT-2 has twelve.</p>
 <p>Nobody gave the heads their jobs. These are the jobs training settled on in this model:</p>
 <div id="head-jobs" class="jobs"></div>
 
@@ -979,7 +1233,51 @@ ol.flow li b::before { content: counter(fl) ' '; color: var(--ink-3); font-varia
 </ul>
 <div class="note"><p><b>Self-attention and cross-attention.</b> Everything above is <em>self</em>-attention: the tokens of one text read each other. The original transformer, built for translation, also has <em>cross</em>-attention, in which the tokens of the output read the tokens of the input. The mechanism is the same; only the keys and values come from somewhere else.</p></div>
 
-<h2 id="mlp"><span class="sec-n">6</span>The MLP: working alone</h2>
+<h2 id="paper"><span class="sec-n">6</span>Attention on paper</h2>
+<p>Section 5 showed a head at work inside the model, where every vector has <span data-spec="dh"></span> numbers. Nobody multiplies those by hand. A written exam can ask for the same steps with two or three numbers per vector, worked on paper or in a spreadsheet. This section is one head again, small enough to check every number, in the order and the notation of the textbooks.</p>
+<p>On a first read you can skip to <a href="#mlp">the MLP</a> and come back when the story is clear.</p>
+
+<h3>Tables instead of single vectors</h3>
+<p>Figure 8 followed one reader. The textbook form does all readers at once, and for that it stacks the vectors into tables. Every token is a <strong>row</strong>: X has one row for each token, and so have <span class="rq">Q</span>, <span class="rk">K</span> and <span class="rv">V</span>. Multiplying X by a learned table W gives every token its new vector in one go.</p>
+
+<figure class="fig" id="fig-paper">
+  <div class="fig-body"></div>
+  <figcaption><b>Worksheet.</b> One attention head with three tokens and two numbers per vector. The numbers are made up; the steps are those of the real head in Figure 8. Press a step, then press any result to see the sum behind it. Change the numbers in step 1, or cover the results and work them out yourself first.</figcaption>
+</figure>
+
+<h3>The whole head in one line</h3>
+<p>Put the six steps side by side and you have the formula of section 5, now with the mask written in:</p>
+<p class="formula" aria-label="Z equals softmax of Q times K transposed, divided by the square root of d k, plus M, all of that times V">Z = softmax( <span class="rq">Q</span>·<span class="rk">K</span><sup>T</sup> ∕ √d<sub>k</sub> + M ) · <span class="rv">V</span></p>
+<p>An exam can also ask how large each table is. N is the number of tokens, d the length of a token's vector in the stream, d<sub>k</sub> the length of a query or key, and d<sub>v</sub> the length of a value. In practice d<sub>v</sub> equals d<sub>k</sub>.</p>
+<table class="shapes">
+  <thead><tr><th>Table</th><th class="n">Size</th><th class="n">Worksheet</th><th class="n">This model</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">X<span class="what">each token's vector in the stream, one row per token</span></th><td class="n">N × d</td><td class="n">3 × 2</td><td class="n">N × <span data-spec="d"></span></td></tr>
+    <tr><th scope="row">W<sub>Q</sub>, W<sub>K</sub><span class="what">learned numbers of this head</span></th><td class="n">d × d<sub>k</sub></td><td class="n">2 × 2</td><td class="n"><span data-spec="d"></span> × <span data-spec="dh"></span></td></tr>
+    <tr><th scope="row">W<sub>V</sub><span class="what">learned numbers of this head</span></th><td class="n">d × d<sub>v</sub></td><td class="n">2 × 2</td><td class="n"><span data-spec="d"></span> × <span data-spec="dh"></span></td></tr>
+    <tr><th scope="row">Q, K<span class="what">every token's query and key</span></th><td class="n">N × d<sub>k</sub></td><td class="n">3 × 2</td><td class="n">N × <span data-spec="dh"></span></td></tr>
+    <tr><th scope="row">V<span class="what">every token's value</span></th><td class="n">N × d<sub>v</sub></td><td class="n">3 × 2</td><td class="n">N × <span data-spec="dh"></span></td></tr>
+    <tr><th scope="row">Q·K<sup>T</sup>, M, A<span class="what">one row per token that reads, one column per token that is read</span></th><td class="n">N × N</td><td class="n">3 × 3</td><td class="n">N × N</td></tr>
+    <tr><th scope="row">Z<span class="what">the head's output, one row per token</span></th><td class="n">N × d<sub>v</sub></td><td class="n">3 × 2</td><td class="n">N × <span data-spec="dh"></span></td></tr>
+  </tbody>
+</table>
+
+<h3>Several heads: join, project, add</h3>
+<p>Every head makes its own Z. For each token, the outputs of all the heads are then laid end to end into one longer vector. This is <strong>concatenation</strong>, in Norwegian <i lang="no">sammenkobling</i>. In the model on this page it gives <span data-spec="hpl"></span> × <span data-spec="dh"></span> = <span data-spec="d"></span> numbers. The long vector is multiplied by one more learned table, W<sub>O</sub>, and the result is added to the token's vector in the stream.</p>
+<p>Section 5 said that every head adds its own result to the stream. That is the same computation seen from the other side. Multiplying the joined vector by W<sub>O</sub> gives exactly the sum of each head's part multiplied by its own rows of W<sub>O</sub>:</p>
+<p class="formula small" aria-label="The vector z 1 joined with z 2, times W O, equals z 1 times the upper rows of W O plus z 2 times the lower rows of W O">[ z<sup>1</sup>  z<sup>2</sup> ] · W<sub>O</sub> = z<sup>1</sup> · W<sub>O</sub><sup>upper rows</sup> + z<sup>2</sup> · W<sub>O</sub><sup>lower rows</sup></p>
+
+<h3>Six things that are easy to get wrong</h3>
+<ul>
+  <li><strong>Softmax appears twice in a transformer.</strong> Inside attention it runs across the tokens of one row and gives attention weights. At the very end of the model it runs across the vocabulary and gives the probabilities of the next token. It is never applied to the value vectors.</li>
+  <li><strong>The mask takes the future away.</strong> It never makes anything available.</li>
+  <li><strong>Attention weights are not learned numbers.</strong> The W tables are learned. The weights are worked out from them and from the text, new for every prompt.</li>
+  <li><strong>Rows add up to 1, columns need not.</strong> A row is one token reading. A column is one token being read, by as many readers as find it useful.</li>
+  <li><strong>What gets mixed is the values.</strong> Queries and keys only decide the weights.</li>
+  <li><strong>d<sub>k</sub> is the length of a query or key vector,</strong> not the number of tokens.</li>
+</ul>
+
+<h2 id="mlp"><span class="sec-n">7</span>The MLP: working alone</h2>
 <p>Attention moves information between columns, but it can only pass along and mix what is already there. To make something new out of what a token has gathered, each layer follows attention with a small, ordinary neural network: the <strong>MLP</strong> (multi-layer perceptron, also called the feed-forward layer).</p>
 <p>It does three things to the token's vector. It multiplies it up to <span data-spec="dmlp"></span> numbers. It passes each of those through a simple curve that lets positive numbers through and flattens negative ones. And it multiplies the result back down to <span data-spec="d"></span> numbers, which are added to the stream. Each of the <span data-spec="dmlp"></span> numbers in the middle is called a <strong>neuron</strong>, and a neuron is “on” when its number is clearly positive.</p>
 
@@ -992,7 +1290,7 @@ ol.flow li b::before { content: counter(fl) ' '; color: var(--ink-3); font-varia
 <p id="mlp-walk">The right-hand side of Figure 11 shows the division of labour in this model. Take the last token of <button class="btn small" type="button" data-preset="0">the first example</button> and the MLP of layer 2. Just before it, the lookup head has delivered <span class="t">milk</span> into the column, but the vector is not yet a clear answer. The MLP turns “the drink marked Kari is this one” into a decisive push for that token.</p>
 <p>The MLPs are also where a model keeps what it knows without being told. Kari's habit of ordering tea is not written in any prompt. It is stored in the weights, and it comes out when the lookup finds nothing. In large models, about two thirds of the weights of every layer sit in the MLP: with the usual four-fold widening, an MLP has 8·d² weights against 4·d² for attention. Research that traced how GPT-style models recall facts about the world found the MLPs of the middle layers to be decisive (Meng et al., 2022).</p>
 
-<h2 id="stream"><span class="sec-n">7</span>The stream that carries everything</h2>
+<h2 id="stream"><span class="sec-n">8</span>The stream that carries everything</h2>
 <p>No step in the model replaces a token's vector. Every attention head and every MLP computes a result and <em>adds</em> it to what is already there. The vector in a column is therefore a running sum: the embedding, plus what attention 1 found, plus what MLP 1 made of it, and so on. This running sum is the <strong>residual stream</strong>.</p>
 <p>Think of the stream as a notice board for the column. Each part reads the board and pins its own note to it. Later parts can read the notes of earlier ones. That is how the two layers of this model work together: one head in layer 1 writes “this belongs to Kari” into the stream, and the lookup head in layer 2 reads it.</p>
 
@@ -1007,7 +1305,7 @@ ol.flow li b::before { content: counter(fl) ' '; color: var(--ink-3); font-varia
 <h3>Layer normalisation</h3>
 <p>One more small part sits in front of every attention step, every MLP and the final read-out: <strong>layer normalisation</strong>. It shifts and scales a vector so that its numbers have mean 0 and spread 1, and then stretches each number by a learned factor. The parts read this normalised copy; the stream itself stays as it is. The purpose is to keep the numbers in a steady range from layer to layer, which again mostly helps training (Ba et al., 2016).</p>
 
-<h2 id="readout"><span class="sec-n">8</span>From vector back to token</h2>
+<h2 id="readout"><span class="sec-n">9</span>From vector back to token</h2>
 <p>After the last layer, every column holds a vector of <span data-spec="d"></span> numbers. To turn the last one into a prediction, the model compares it with one learned vector for each token of the vocabulary. The comparison is a dot product once more, and it gives one score per token. These scores are called <strong>logits</strong>.</p>
 <p>Softmax, the function that turned attention scores into weights, now turns the logits into probabilities. Then one token is drawn at random according to those probabilities and added to the prompt.</p>
 
@@ -1037,7 +1335,7 @@ ol.flow li b::before { content: counter(fl) ' '; color: var(--ink-3); font-varia
 
 <p>Two details complete the loop. The model stops by picking <span class="t">&lt;end&gt;</span>, a token like any other. And it has position vectors for only <span data-spec="ctx"></span> positions, so it cannot read a prompt longer than that. Every language model has such a limit, its <strong>context window</strong>. For large models it is counted in hundreds of thousands of tokens.</p>
 
-<h2 id="training"><span class="sec-n">9</span>Where the numbers come from</h2>
+<h2 id="training"><span class="sec-n">10</span>Where the numbers come from</h2>
 <p>Everything so far relied on tables of learned numbers: the embeddings, the W<sub>Q</sub>, W<sub>K</sub>, W<sub>V</sub> and W<sub>O</sub> of every head, the MLPs. This model has <span data-spec="params"></span> of them. They are its <strong>weights</strong>, also called parameters. Nobody set them by hand. They start out random, and the model's answers start out as noise.</p>
 <p>Training repeats one small step. Show the model a story. At every position, look at the probability it gave to the token that really came next. The lower that probability, the larger the error: the <strong>loss</strong> is −log of that probability, averaged over all positions. Then work out, for every weight, whether a small change up or down would have made the loss smaller. That bookkeeping is called <strong>backpropagation</strong>. Finally, move every weight a small step in its helpful direction (<strong>gradient descent</strong>), and repeat with new stories.</p>
 
@@ -1058,7 +1356,7 @@ ol.flow li b::before { content: counter(fl) ' '; color: var(--ink-3); font-varia
 <p>Large language models are made in the same way, with a large part of the public internet and many books in place of toy stories. This phase is called <strong>pre-training</strong>, and its result is a model that continues text. A model meant for conversation is then trained further on examples of the behaviour that is wanted, which is called <strong>fine-tuning</strong>. That is how a text-continuer becomes an assistant that answers questions.</p>
 <p>Notice what is missing from this section. At no point was the model given a rule, a table of facts or a grammar. The lookup circuit of sections 4 and 5 was not designed. It is what gradient descent arrived at, because it lowers the loss.</p>
 
-<h2 id="scale"><span class="sec-n">10</span>The same machine, much larger</h2>
+<h2 id="scale"><span class="sec-n">11</span>The same machine, much larger</h2>
 <p>The model on this page is a real transformer with nothing left out. A large language model has the same parts in the same order. What differs is size.</p>
 
 <div class="wide tablewrap">
@@ -1082,7 +1380,7 @@ ol.flow li b::before { content: counter(fl) ' '; color: var(--ink-3); font-varia
   <li><strong>Tokens are pieces of words</strong>, chosen by byte-pair encoding or a close relative (section 2).</li>
   <li><strong>Position is handled differently</strong> in many current models, by rotating queries and keys rather than adding a position vector (section 3).</li>
   <li><strong>What the heads do is far harder to read.</strong> With a hundred layers and thousands of heads, a single head rarely has a job as tidy as “look it up”. Working out what large models compute is an active research field called mechanistic interpretability.</li>
-  <li><strong>The context window is enormous</strong>, which is what makes it practical to put whole documents into the prompt. Section 11 is about why that matters.</li>
+  <li><strong>The context window is enormous</strong>, which is what makes it practical to put whole documents into the prompt. Section 12 is about why that matters.</li>
 </ul>
 
 <h3>Three ways to use the block</h3>
@@ -1093,7 +1391,7 @@ ol.flow li b::before { content: counter(fl) ' '; color: var(--ink-3); font-varia
   <figcaption><b>Figure 16.</b> Who may read whom. Each square is one pair of tokens; a filled square means the row's token may read the column's token.</figcaption>
 </figure>
 
-<h2 id="rag"><span class="sec-n">11</span>Why putting text in the prompt works</h2>
+<h2 id="rag"><span class="sec-n">12</span>Why putting text in the prompt works</h2>
 <p>A trained model has two sources for an answer. One is its weights: what it absorbed during training, frozen at the moment training stopped. The other is the prompt: whatever text is in front of it right now. You have watched this model use both. Asked what Kari orders with nothing else to go on, it answers from habit. Give it one sentence about Kari and it reads the answer from the text instead.</p>
 
 <figure class="fig" id="fig-rag">
@@ -1111,8 +1409,19 @@ ol.flow li b::before { content: counter(fl) ' '; color: var(--ink-3); font-varia
 <p>This explains both what RAG is good for and where it fails. It helps with anything the weights cannot hold: private documents, recent events, exact figures. It fails when the search step brings back the wrong passage, when the right passage does not fit into the context window, or when the model reads the passage and still follows its habit. In the test bench of Figure 10 you produced that last failure yourself by switching off the lookup head.</p>
 <div class="note"><p><b>Two kinds of embedding.</b> The vectors used for search in step 2 are not the token embeddings of section 3. They come from a separate model that turns a whole passage into a single vector, built so that passages with similar meaning get similar vectors. Similarity is usually measured with the cosine, which is a dot product of two vectors scaled to length 1.</p></div>
 
-<h2 id="check"><span class="sec-n">12</span>Check yourself</h2>
-<p>Answer each question out loud or on paper before you open it. The answers are short on purpose: this is roughly what a written answer needs to contain.</p>
+<h2 id="practice"><span class="sec-n">13</span>Exam practice</h2>
+<p>The tasks below come in the formats of an exam that is marked by machine: fill in a number, tick one option or several, put steps in order, pair items up, read a figure. Each set is drawn anew and the calculations get new numbers every time, so you can go on until the steps are routine.</p>
+<p>Work the calculations the way you will have to on the day: on paper, or in a spreadsheet if you are allowed one. An answer with decimals counts as right when it is within 0.01 of the exact value, which leaves room for rounding along the way.</p>
+
+<figure class="fig" id="fig-practice">
+  <div class="fig-body"></div>
+  <figcaption><b>Practice.</b> One task at a time, twelve in a mixed set. In a task with several right answers, a wrong tick takes away as much as a right tick gives, and the task never goes below zero. The rule that counts is the one on the front page of your own exam.</figcaption>
+</figure>
+
+<div class="note"><p><b>What these tasks cover.</b> Only what this page explains: attention worked by hand, the parts of a transformer, and how the next token is chosen. A course on language models also examines things this page leaves out, such as how models are evaluated, how they are adjusted after training, and what their use means for people and work.</p></div>
+
+<h2 id="check"><span class="sec-n">14</span>Check yourself</h2>
+<p>Section 13 tests what can be marked by machine. These questions are for explaining in your own words. Answer each one out loud or on paper before you open it. The answers are short on purpose: this is roughly what a written answer needs to contain.</p>
 
 <div class="qa">
 <details class="more"><summary>In one sentence: what does a language model compute?</summary><div class="more-body">
@@ -1129,6 +1438,9 @@ ol.flow li b::before { content: counter(fl) ' '; color: var(--ink-3); font-varia
 
 <details class="more"><summary>Why are the scores divided by √d<sub>k</sub>, and why is the future masked?</summary><div class="more-body">
 <p>Dot products of longer vectors come out larger, and large scores push softmax towards putting all weight on one token, where the gradients become tiny and learning stalls. Dividing by √d<sub>k</sub> keeps the scores in a useful range. The causal mask stops a token from reading later tokens. During training every position predicts its next token at once; without the mask the model could simply copy the answer.</p></div></details>
+
+<details class="more"><summary>Write attention as one formula with the mask, and say how large each table is.</summary><div class="more-body">
+<p>Z = softmax( Q·K<sup>T</sup> ∕ √d<sub>k</sub> + M ) · V, with Q = X·W<sub>Q</sub>, K = X·W<sub>K</sub> and V = X·W<sub>V</sub>. Every token is a row. For N tokens, Q and K are N × d<sub>k</sub> and V is N × d<sub>v</sub>. The scores Q·K<sup>T</sup>, the mask M and the attention matrix are all N × N, and Z is N × d<sub>v</sub>. M holds 0 where a token may read and −∞ for every later token. Softmax is taken row by row, so each row of the attention matrix adds up to 1. With several heads, each token's outputs from all heads are joined end to end and multiplied by W<sub>O</sub> before the result is added to the stream.</p></div></details>
 
 <details class="more"><summary>What is an attention head, and why does a layer have several?</summary><div class="more-body">
 <p>A head is one complete lookup with its own learned query, key and value matrices. One lookup can only ask one question, so a layer runs several in parallel and adds all their results to the stream. Heads specialise. In the model on this page one head finds the name of the current sentence, and another uses that to fetch the matching drink.</p></div></details>
@@ -1155,7 +1467,7 @@ ol.flow li b::before { content: counter(fl) ' '; color: var(--ink-3); font-varia
 <p>Before the model answers, a search step retrieves passages related to the question from a document collection, and they are placed in the prompt. The model's attention can then copy the answer from the text instead of relying on its weights. It helps with private, recent or precise information. It fails if retrieval returns the wrong passages, if the relevant text does not fit the context window, or if the model does not use what it was given.</p></div></details>
 </div>
 
-<h2 id="summary"><span class="sec-n">13</span>The picture to redraw</h2>
+<h2 id="summary"><span class="sec-n">15</span>The picture to redraw</h2>
 <p>If you can draw this from memory and say one sentence about each box, you understand how the model works.</p>
 
 <figure class="fig" id="fig-summary">
@@ -1211,25 +1523,31 @@ ol.flow li b::before { content: counter(fl) ' '; color: var(--ink-3); font-varia
 </div>
 
 <h3>Terms in Norwegian</h3>
-<p class="small">Common Norwegian equivalents. Several terms are usually left in English, and usage varies, so go by your lecture notes where they differ.</p>
+<p class="small">Norwegian equivalents. Courses differ in how much they translate, and many keep attention, query, key and value in English. Go by your own lecture notes where they differ.</p>
 <div class="wide tablewrap">
 <table class="tbl gloss">
   <tbody>
-    <tr><td>language model</td><td>språkmodell</td><td>attention, self-attention</td><td>oppmerksomhet, selvoppmerksomhet</td></tr>
-    <tr><td>token, tokenisation</td><td>token, tokenisering</td><td>query, key, value</td><td>spørring, nøkkel, verdi</td></tr>
-    <tr><td>vocabulary</td><td>vokabular</td><td>attention head</td><td>oppmerksomhetshode</td></tr>
+    <tr><td>language model</td><td>språkmodell</td><td>attention, self-attention</td><td>attention (also: oppmerksomhet), selvoppmerksomhet</td></tr>
+    <tr><td>token, tokenisation</td><td>token, tokenisering</td><td>query, key, value</td><td>usually left in English (also: spørring, nøkkel, verdi)</td></tr>
+    <tr><td>vocabulary</td><td>vokabular</td><td>attention head</td><td>attention-hode</td></tr>
     <tr><td>embedding</td><td>embedding, vektorrepresentasjon</td><td>layer</td><td>lag</td></tr>
-    <tr><td>weights, parameters</td><td>vekter, parametere</td><td>residual connection</td><td>residualkobling</td></tr>
-    <tr><td>loss function, cross-entropy</td><td>tapsfunksjon, kryssentropi</td><td>layer normalisation</td><td>lagnormalisering</td></tr>
+    <tr><td>weights, parameters</td><td>vekter, parametere</td><td>residual connection</td><td>residualforbindelse</td></tr>
+    <tr><td>loss function, cross-entropy</td><td>tapsfunksjon, kryssentropi</td><td>layer normalisation</td><td>lagnormalisering, layer normalization</td></tr>
     <tr><td>gradient descent</td><td>gradientnedstigning</td><td>context window</td><td>kontekstvindu</td></tr>
     <tr><td>backpropagation</td><td>tilbakepropagering</td><td>temperature</td><td>temperatur</td></tr>
     <tr><td>pre-training, fine-tuning</td><td>forhåndstrening, finjustering</td><td>encoder, decoder</td><td>enkoder, dekoder</td></tr>
     <tr><td>hallucination</td><td>hallusinasjon</td><td>retrieval-augmented generation</td><td>RAG (usually left in English)</td></tr>
+    <tr><td>dot product</td><td>skalarprodukt</td><td>weighted sum</td><td>vektet sum</td></tr>
+    <tr><td>score</td><td>skår</td><td>attention weight</td><td>attention-vekt</td></tr>
+    <tr><td>learned projection</td><td>lært projeksjon</td><td>causal mask</td><td>kausalmaske</td></tr>
+    <tr><td>row by row</td><td>radvis</td><td>concatenation (of heads)</td><td>sammenkobling</td></tr>
+    <tr><td>feed-forward network, MLP</td><td>feedforward-nettverk</td><td>non-linearity</td><td>ikke-linearitet</td></tr>
+    <tr><td>token position</td><td>tokenposisjon</td><td>parametric knowledge</td><td>parametrisk kunnskap</td></tr>
   </tbody>
 </table>
 </div>
 
-<h2 id="sources"><span class="sec-n">14</span>Sources and further reading</h2>
+<h2 id="sources"><span class="sec-n">16</span>Sources and further reading</h2>
 <p class="small">The papers the statements on this page rest on.</p>
 <ol class="refs">
   <li>Vaswani, A., Shazeer, N., Parmar, N., Uszkoreit, J., Jones, L., Gomez, A. N., Kaiser, Ł., &amp; Polosukhin, I. (2017). Attention is all you need. <i>Advances in Neural Information Processing Systems, 30</i>. <a href="https://arxiv.org/abs/1706.03762">arxiv.org/abs/1706.03762</a><br><span class="muted">The transformer, the attention formula, and the reason for dividing by √d<sub>k</sub>.</span></li>
@@ -1246,6 +1564,8 @@ ol.flow li b::before { content: counter(fl) ' '; color: var(--ink-3); font-varia
   <li>Meng, K., Bau, D., Andonian, A., &amp; Belinkov, Y. (2022). Locating and editing factual associations in GPT. <i>Advances in Neural Information Processing Systems, 35</i>. <a href="https://arxiv.org/abs/2202.05262">arxiv.org/abs/2202.05262</a><br><span class="muted">Where a large model stores facts.</span></li>
   <li>Elhage, N., Nanda, N., Olsson, C., Henighan, T., Joseph, N., Mann, B., and 19 others (2021). A mathematical framework for transformer circuits. <i>Transformer Circuits Thread</i>. <a href="https://transformer-circuits.pub/2021/framework/index.html">transformer-circuits.pub/2021/framework/index.html</a><br><span class="muted">The residual stream as a shared channel, and heads in different layers working together. The way sections 4, 5 and 7 take the model apart follows this line of work.</span></li>
 </ol>
+
+<p class="small">The names of the spreadsheet functions in section 6 follow Microsoft (2026). <i>Excel-funksjoner (alfabetisk)</i>. Microsoft Støtte. <a href="https://support.microsoft.com/nb-NO/Excel/excel-functions-alphabetical">support.microsoft.com/nb-NO/Excel/excel-functions-alphabetical</a>, read December 2026. The note on entering MMULT in older versions follows Microsoft (2026). <i>MMULT function</i>. Microsoft Support. <a href="https://support.microsoft.com/en-US/excel/functions/mmult-function">support.microsoft.com/en-US/excel/functions/mmult-function</a></p>
 
 <h3>Where to go next</h3>
 <ul class="refs">
@@ -1724,6 +2044,565 @@ const BPE = (() => {
   return { split, pairs, merge, encode, vocabOf, size };
 })();
 if (typeof module !== 'undefined') module.exports = BPE;
+
+/* ===== paper.js ===== */
+/* ---------------------------------------------------------------------------
+   Attention with numbers small enough for paper. This is the arithmetic behind
+   the worksheet in section 6 and the calculation tasks in "Exam practice".
+   Nothing in here touches the page, so the tests can load it in Node.
+
+   Convention, as in the matrix form of the textbooks: every token is a ROW.
+   X is N×d, Q = X·W_Q, K = X·W_K, V = X·W_V, and
+
+       Z = softmax( Q·Kᵀ ∕ √d_k + M ) · V
+
+   with M the causal mask: 0 where a token may read, −∞ where it may not.
+--------------------------------------------------------------------------- */
+const Paper = (() => {
+  'use strict';
+
+  const mul = (A, B) => A.map((r) => B[0].map((_, c) => r.reduce((s, a, k) => s + a * B[k][c], 0)));
+  const transpose = (A) => A[0].map((_, c) => A.map((r) => r[c]));
+  const dot = (a, b) => a.reduce((s, x, i) => s + x * b[i], 0);
+  const norm = (a) => Math.sqrt(dot(a, a));
+
+  /** Softmax of one row. Entries of −∞ get a weight of exactly 0. */
+  function softmax(row, temp = 1) {
+    let m = -Infinity;
+    for (const x of row) if (x > m) m = x;
+    const e = row.map((x) => (x === -Infinity ? 0 : Math.exp((x - m) / temp)));
+    const t = e.reduce((s, x) => s + x, 0);
+    return e.map((x) => x / t);
+  }
+
+  const causalMask = (n) => Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => (j > i ? -Infinity : 0)));
+
+  /** One attention head, every intermediate table kept. */
+  function head(X, WQ, WK, WV, causal = true) {
+    const Q = mul(X, WQ), K = mul(X, WK), V = mul(X, WV);
+    const dk = WQ[0].length, n = X.length;
+    const S = mul(Q, transpose(K));                              // every query with every key
+    const Sc = S.map((r) => r.map((x) => x / Math.sqrt(dk)));    // scaled
+    const M = causal ? causalMask(n) : S.map((r) => r.map(() => 0));
+    const Sm = Sc.map((r, i) => r.map((x, j) => x + M[i][j]));   // masked
+    const A = Sm.map((r) => softmax(r));                         // attention matrix, each row sums to 1
+    const Z = mul(A, V);                                         // each row: weighted sum of the values
+    return { Q, K, V, dk, S, Sc, M, Sm, A, Z };
+  }
+
+  /** The example the worksheet opens with. */
+  const DEFAULT = {
+    tokens: ['Kari', 'likes', 'milk'],
+    X: [[1, 0], [0, 1], [1, 2]],
+    WQ: [[-1, 1], [1, 0]],
+    WK: [[1, 2], [0, -1]],
+    WV: [[2, 1], [-1, 1]],
+  };
+
+  /** A small seeded random generator (mulberry32), so tests can replay any task. */
+  function rng(seed) {
+    let a = seed >>> 0;
+    return () => {
+      a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  const pick = (r, arr) => arr[Math.floor(r() * arr.length)];
+  const int = (r, lo, hi) => lo + Math.floor(r() * (hi - lo + 1));
+  function shuffle(r, arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    return a;
+  }
+
+  /** Fresh numbers for the worksheet: small whole numbers, nothing degenerate, no row that puts everything on one token. */
+  function randomSheet(r) {
+    const det = (W) => W[0][0] * W[1][1] - W[0][1] * W[1][0];
+    const W = () => [[pick(r, [-1, 0, 1, 2]), pick(r, [-1, 0, 1, 2])], [pick(r, [-1, 0, 1, 2]), pick(r, [-1, 0, 1, 2])]];
+    for (let tries = 0; tries < 2000; tries++) {
+      const X = [0, 1, 2].map(() => [pick(r, [0, 1, 2]), pick(r, [0, 1, 2])]);
+      if (X.some((row) => !row[0] && !row[1])) continue;
+      if (new Set(X.map(String)).size < 3) continue;
+      const WQ = W(), WK = W(), WV = W();
+      if (!det(WQ) || !det(WK) || !det(WV)) continue;
+      if (String(WQ) === String(WK) || String(WQ) === String(WV) || String(WK) === String(WV)) continue;
+      const h = head(X, WQ, WK, WV);
+      if ([h.Q, h.K, h.V].flat(2).some((x) => Math.abs(x) > 4)) continue;
+      if (new Set(h.V.map(String)).size < 3) continue;
+      if (Math.max(...h.A[2]) > 0.9 || Math.max(...h.A[1]) > 0.9) continue;
+      return { tokens: DEFAULT.tokens, X, WQ, WK, WV };
+    }
+    return JSON.parse(JSON.stringify(DEFAULT));
+  }
+
+  return { mul, transpose, dot, norm, softmax, causalMask, head, DEFAULT, rng, pick, int, shuffle, randomSheet };
+})();
+if (typeof module !== 'undefined') module.exports = Paper;
+
+/* ===== quiz.js ===== */
+/* ---------------------------------------------------------------------------
+   Exam practice: the tasks. Each generator returns a plain description of one
+   task (text, numbers, the right answer and how to get there), so the tests
+   can check every answer in Node. Drawing the tasks is done in figs-quiz.js.
+
+   kinds: num    fill in one or more numbers
+          single one right option
+          multi  several right options; wrong ticks cost points
+          order  put the steps in order
+          match  pair each item with its description
+   A block in `q` or `why` is either an HTML string or an object:
+          {vecs: [[name, token, vector]]}, {mat, name, rows, cols, heat, given},
+          {bars: [[label, p]]}, {block: true}
+--------------------------------------------------------------------------- */
+const Quiz = (() => {
+  'use strict';
+  const P = typeof Paper !== 'undefined' ? Paper : require('./paper.js');
+  const { pick, int, shuffle, dot, softmax } = P;
+
+  // numbers as text
+  const f = (x, d = 2) => { const s = Math.abs(x).toFixed(d); return (x < 0 && Number(s) !== 0 ? '−' : '') + s; };
+  /** Up to d decimals, without trailing zeros: 2, 1.5, −0.71 */
+  const n = (x, d = 2) => { const t = Math.abs(x).toFixed(d).replace(/\.?0+$/, ''); return (x < 0 && Number(t) !== 0 ? '−' : '') + t; };
+  const b = (x) => (x < 0 ? '(' + n(x) + ')' : n(x));                       // a negative factor goes in brackets
+  const vt = (v) => '(' + v.map((x) => n(x)).join(', ') + ')';
+  const sum = (a) => a.reduce((s, x) => s + x, 0);
+  const prod = (a, c) => a.map((x, i) => b(x) + '·' + b(c[i])).join(' + ');
+  const vec2 = (r, lo = -1, hi = 3) => [int(r, lo, hi), int(r, lo, hi)];
+  const SENT = [['The', 'bank', 'failed'], ['Kari', 'likes', 'milk'], ['Ola', 'keeps', 'hens'], ['Nora', 'orders', 'tea'], ['Lars', 'feeds', 'pigs']];
+  const SENT4 = [['The', 'bank', 'failed', 'today'], ['Kari', 'likes', 'cold', 'milk'], ['Ola', 'keeps', 'six', 'hens'], ['Emil', 'orders', 'more', 'water']];
+  const tk = (w) => '«' + w + '»';
+  const xl = (en, nb) => 'In Excel: <code>' + en + '</code>' + (nb ? ' (Norwegian: <code>' + nb + '</code>)' : '') + '.';
+
+  const T = {};
+
+  // ------------------------------------------------------------- numbers
+  T.wsum = (r) => {
+    const toks = pick(r, SENT);
+    let a, c, e, V;
+    do { a = int(r, 5, 80); c = int(r, 5, 80); e = 100 - a - c; } while (e < 5);
+    do { V = toks.map(() => vec2(r)); } while (new Set(V.map(String)).size < 3);
+    const w = [a, c, e].map((x) => x / 100);
+    const z = [0, 1].map((k) => sum(w.map((x, j) => x * V[j][k])));
+    return { kind: 'num', topic: 'Weighted sum of values', sec: 'paper', data: { w, V },
+      q: ['For the text ' + tk(toks.join(' ')) + ', the last row of the attention matrix of one head is (' + w.map((x) => f(x)).join(', ') + '). The value vectors are:',
+        { vecs: toks.map((t, j) => ['v<sub>' + (j + 1) + '</sub>', t, V[j]]) },
+        'Work out the output vector <b>z</b> of this head for the last token, before it is joined with the other heads.'],
+      fields: [{ label: 'z, 1st number', ans: z[0] }, { label: 'z, 2nd number', ans: z[1] }],
+      why: ['Every value vector times its weight, added up: z = ' + w.map((x, j) => f(x) + '·' + vt(V[j])).join(' + ') + '.',
+        '1st number: ' + w.map((x, j) => f(x) + '·' + b(V[j][0])).join(' + ') + ' = <b>' + n(z[0]) + '</b>',
+        '2nd number: ' + w.map((x, j) => f(x) + '·' + b(V[j][1])).join(' + ') + ' = <b>' + n(z[1]) + '</b>'] };
+  };
+
+  T.score = (r) => {
+    const toks = pick(r, SENT);
+    let q, k;
+    do { q = [0, 0, 0, 0].map(() => int(r, -1, 2)); k = [0, 0, 0, 0].map(() => int(r, -1, 2)); } while (!q.some(Boolean) || !k.some(Boolean) || dot(q, k) === 0);
+    const d = dot(q, k);
+    return { kind: 'num', topic: 'Score of a query and a key', sec: 'paper', data: { q, k },
+      q: ['In one head, queries and keys are vectors of 4 numbers. The query of ' + tk(toks[2]) + ' is q = ' + vt(q) + ' and the key of ' + tk(toks[1]) + ' is k = ' + vt(k) + '.',
+        'Which score for this pair goes into the softmax? Assume that ' + tk(toks[2]) + ' may read ' + tk(toks[1]) + '.'],
+      fields: [{ label: 'score', ans: d / 2 }],
+      why: ['Dot product: ' + prod(q, k) + ' = ' + n(d) + '.', 'Then divide by √d<sub>k</sub>. The vectors have 4 numbers, so √d<sub>k</sub> = √4 = 2: ' + n(d) + ' ∕ 2 = <b>' + n(d / 2) + '</b>.',
+        xl('=SUMPRODUCT(q, k)/SQRT(4)', '=SUMMERPRODUKT(q; k)/ROT(4)')] };
+  };
+
+  T.softmax = (r) => {
+    const toks = pick(r, SENT);
+    let s;
+    do { s = toks.map(() => int(r, -2, 6) / 2); } while (new Set(s).size < 2 || Math.max(...s) - Math.min(...s) > 3);
+    const j = int(r, 0, 2), e = s.map(Math.exp), w = softmax(s);
+    return { kind: 'num', topic: 'Softmax: scores to weights', sec: 'paper', data: { s, j },
+      q: ['The last token of ' + tk(toks.join(' ')) + ' may read all three tokens. After scaling, its scores in one head are (' + s.map((x) => n(x)).join(', ') + ').',
+        'Which attention weight does ' + tk(toks[j]) + ' get? Give two decimals.'],
+      fields: [{ label: 'weight on ' + toks[j], ans: w[j] }],
+      why: ['Take e to the power of each score: ' + s.map((x, i) => 'e<sup>' + n(x) + '</sup> = ' + f(e[i])).join(', ') + '. Their sum is ' + f(sum(e)) + '.',
+        'The weight is this token’s share of the sum: ' + f(e[j]) + ' ∕ ' + f(sum(e)) + ' = <b>' + f(w[j]) + '</b>.',
+        xl('=EXP(' + String(s[j]) + ')/(' + s.map((x) => 'EXP(' + String(x) + ')').join('+') + ')', 'EKSP')] };
+  };
+
+  T.mask = (r) => {
+    const toks = pick(r, SENT4), i = int(r, 1, 2);
+    let s;
+    do { s = toks.map((_, j) => (j > i ? int(r, 4, 7) : int(r, -1, 4)) / 2); } while (new Set(s.slice(0, i + 1)).size < 2);
+    const j = int(r, 0, i), av = s.slice(0, i + 1), e = av.map(Math.exp), w = softmax(av);
+    return { kind: 'num', topic: 'Causal mask, then softmax', sec: 'paper', data: { s, i, j },
+      q: ['A decoder reads ' + tk(toks.join(' ')) + '. In one head, the scaled scores in the row of ' + tk(toks[i]) + ' are, before the mask:',
+        { mat: [s], rows: [toks[i]], cols: toks, name: 'scores' },
+        'Which attention weight does ' + tk(toks[i]) + ' put on ' + tk(toks[j]) + ', and which on ' + tk(toks[3]) + '? Give two decimals.'],
+      fields: [{ label: 'weight on ' + toks[j], ans: w[j] }, { label: 'weight on ' + toks[3], ans: 0 }],
+      why: [tk(toks[i]) + ' is token ' + (i + 1) + ' of 4. The causal mask sets the score of every later token to −∞, so ' + toks.slice(i + 1).map(tk).join(' and ') + ' get the weight <b>0</b>, however high their scores were.',
+        'Softmax over what is left: ' + av.map((x, a) => 'e<sup>' + n(x) + '</sup> = ' + f(e[a])).join(', ') + '; sum ' + f(sum(e)) + '. Weight on ' + tk(toks[j]) + ': ' + f(e[j]) + ' ∕ ' + f(sum(e)) + ' = <b>' + f(w[j]) + '</b>.'] };
+  };
+
+  T.project = (r) => {
+    let x, W;
+    do { x = vec2(r, -1, 3); W = [vec2(r, -1, 2), vec2(r, -1, 2)]; } while (!x[0] || !x[1] || W.flat().filter(Boolean).length < 3);
+    const q = [x[0] * W[0][0] + x[1] * W[1][0], x[0] * W[0][1] + x[1] * W[1][1]];
+    return { kind: 'num', topic: 'A query from a learned table', sec: 'paper', data: { x, W },
+      q: ['A token’s vector is x = ' + vt(x) + '. The query table of a head is', { mat: W, name: 'W<sub>Q</sub>', given: true },
+        'Work out the token’s query, q = x·W<sub>Q</sub>, with x as a row.'],
+      fields: [{ label: 'q, 1st number', ans: q[0] }, { label: 'q, 2nd number', ans: q[1] }],
+      why: ['Go along x and down a column of W<sub>Q</sub>.', '1st number, first column: ' + prod(x, [W[0][0], W[1][0]]) + ' = <b>' + n(q[0]) + '</b>',
+        '2nd number, second column: ' + prod(x, [W[0][1], W[1][1]]) + ' = <b>' + n(q[1]) + '</b>'] };
+  };
+
+  T.chain = (r) => {
+    const toks = pick(r, [['Kari', 'orders'], ['bank', 'failed'], ['Ola', 'feeds']]);
+    let q, K, V, s;
+    do { q = vec2(r, -1, 2); K = [vec2(r, -1, 2), vec2(r, -1, 2)]; V = [vec2(r), vec2(r)]; s = K.map((k) => dot(q, k)); }
+    while (s[0] === s[1] || Math.abs(s[0] - s[1]) > 3 || String(V[0]) === String(V[1]) || !q.some(Boolean));
+    const sc = s.map((x) => x / Math.SQRT2), w = softmax(sc), e = sc.map(Math.exp);
+    const z = [0, 1].map((c) => w[0] * V[0][c] + w[1] * V[1][c]);
+    return { kind: 'num', hard: true, topic: 'One whole lookup', sec: 'paper', data: { q, K, V },
+      q: ['A text has two tokens, ' + tk(toks[0]) + ' and ' + tk(toks[1]) + '. In one head the vectors have two numbers each:',
+        { vecs: [['q', toks[1], q], ['k<sub>1</sub>', toks[0], K[0]], ['k<sub>2</sub>', toks[1], K[1]], ['v<sub>1</sub>', toks[0], V[0]], ['v<sub>2</sub>', toks[1], V[1]]] },
+        'Work out the output <b>z</b> of this head for ' + tk(toks[1]) + '. Give two decimals.'],
+      fields: [{ label: 'z, 1st number', ans: z[0] }, { label: 'z, 2nd number', ans: z[1] }],
+      why: ['Scores: q·k<sub>1</sub> = ' + prod(q, K[0]) + ' = ' + n(s[0]) + ' and q·k<sub>2</sub> = ' + prod(q, K[1]) + ' = ' + n(s[1]) + '.',
+        'Divide by √d<sub>k</sub> = √2 ≈ 1.414: ' + f(sc[0]) + ' and ' + f(sc[1]) + '. ' + tk(toks[1]) + ' is the last token, so the mask removes nothing.',
+        'Softmax: e<sup>' + f(sc[0]) + '</sup> = ' + f(e[0]) + ', e<sup>' + f(sc[1]) + '</sup> = ' + f(e[1]) + ', sum ' + f(sum(e)) + '. Weights: ' + f(w[0], 3) + ' and ' + f(w[1], 3) + '.',
+        'Weighted sum: z = ' + f(w[0], 3) + '·' + vt(V[0]) + ' + ' + f(w[1], 3) + '·' + vt(V[1]) + ' = <b>(' + f(z[0]) + ', ' + f(z[1]) + ')</b>.'] };
+  };
+
+  T.temp = (r) => {
+    const names = shuffle(r, ['tea', 'coffee', 'milk', 'juice', 'water']).slice(0, 3);
+    let l;
+    do { l = names.map(() => int(r, 0, 3)); } while (l.filter((x) => x === Math.max(...l)).length > 1);
+    const t = pick(r, [0.5, 2]), top = l.indexOf(Math.max(...l)), ls = l.map((x) => x / t), e = ls.map(Math.exp), p = softmax(ls);
+    return { kind: 'num', topic: 'Temperature', sec: 'readout', data: { l, t },
+      q: ['Only three tokens can come next. Their logits are: ' + names.map((w, i) => tk(w) + ' ' + n(l[i])).join(', ') + '.',
+        'Which probability does ' + tk(names[top]) + ' get at temperature ' + n(t) + '? Give two decimals.'],
+      fields: [{ label: 'probability of ' + names[top], ans: p[top] }],
+      why: ['Temperature divides every logit before the softmax: ' + l.map((x) => n(x) + ' ∕ ' + n(t) + ' = ' + n(x / t)).join(', ') + '.',
+        'Softmax: ' + ls.map((x, i) => 'e<sup>' + n(x) + '</sup> = ' + f(e[i])).join(', ') + '; sum ' + f(sum(e)) + '. ' + f(e[top]) + ' ∕ ' + f(sum(e)) + ' = <b>' + f(p[top]) + '</b>.',
+        t < 1 ? 'A temperature below 1 stretches the logits apart, so the likeliest token gains.' : 'A temperature above 1 pulls the logits together, so the probabilities even out.'] };
+  };
+
+  const DIST = [[40, 25, 20, 10, 5], [50, 20, 15, 10, 5], [35, 30, 20, 10, 5], [60, 20, 10, 6, 4], [45, 25, 15, 10, 5], [30, 25, 20, 15, 10]];
+  T.topk = (r) => {
+    const names = shuffle(r, ['tea', 'coffee', 'milk', 'juice', 'water']), d = pick(r, DIST), k = pick(r, [2, 3]);
+    const order = shuffle(r, [0, 1, 2, 3, 4]);                    // the bars are not sorted for you
+    const kept = sum(d.slice(0, k));
+    return { kind: 'num', figure: true, topic: 'Top-k', sec: 'readout', data: { d, k },
+      q: ['The bars show the model’s probabilities for the next token.', { bars: order.map((i) => [names[i], d[i] / 100]) },
+        'The next token is drawn with top-k, k = ' + k + '. Which probability does ' + tk(names[0]) + ' then have? Give two decimals.'],
+      fields: [{ label: 'probability of ' + names[0], ans: d[0] / kept }],
+      why: ['Top-k keeps the ' + k + ' likeliest tokens: ' + names.slice(0, k).map((w, i) => tk(w) + ' ' + f(d[i] / 100)).join(', ') + '. Together they have ' + f(kept / 100) + '.',
+        'The kept tokens share the whole probability, so each is divided by that total: ' + f(d[0] / 100) + ' ∕ ' + f(kept / 100) + ' = <b>' + f(d[0] / kept) + '</b>.'] };
+  };
+  T.topp = (r) => {
+    const names = shuffle(r, ['tea', 'coffee', 'milk', 'juice', 'water']), d = pick(r, DIST);
+    const cum = d.map((_, i) => sum(d.slice(0, i + 1)));
+    const p = pick(r, [60, 72, 83, 92].filter((x) => !cum.includes(x)));
+    const count = cum.findIndex((c) => c >= p) + 1;
+    const order = shuffle(r, [0, 1, 2, 3, 4]);
+    return { kind: 'num', figure: true, topic: 'Top-p', sec: 'readout', data: { d, p },
+      q: ['The bars show the model’s probabilities for the next token.', { bars: order.map((i) => [names[i], d[i] / 100]) },
+        'The next token is drawn with top-p, p = ' + f(p / 100) + '. How many different tokens can be drawn?'],
+      fields: [{ label: 'number of tokens', ans: count, tol: 0 }],
+      why: ['Top-p goes down the list from the likeliest token and stops as soon as the probabilities add up to at least p.',
+        'Running total: ' + cum.slice(0, count).map((c, i) => tk(names[i]) + ' ' + f(c / 100)).join(', ') + '. ' + f(cum[count - 1] / 100) + ' is the first total that reaches ' + f(p / 100) + ', so <b>' + count + '</b> tokens stay.'] };
+  };
+
+  T.count = (r) => {
+    const N = int(r, 4, 9), dk = pick(r, [8, 16, 64]), v = int(r, 0, 2);
+    const base = { kind: 'num', topic: 'How large the tables are', sec: 'paper', data: { N, dk, v } };
+    if (v === 0) return Object.assign(base, {
+      q: ['A decoder reads a prompt of ' + N + ' tokens. How many attention weights in one head can be different from zero?'],
+      fields: [{ label: 'number of weights', ans: N * (N + 1) / 2, tol: 0 }],
+      why: ['With a causal mask, token 1 can read 1 token, token 2 can read 2, and so on up to token ' + N + '.', Array.from({ length: N }, (_, i) => i + 1).join(' + ') + ' = <b>' + (N * (N + 1) / 2) + '</b>. The other ' + (N * (N - 1) / 2) + ' cells of the ' + N + ' × ' + N + ' table lie in the future and are 0.'] });
+    if (v === 1) return Object.assign(base, {
+      q: ['A prompt has ' + N + ' tokens. In one head, queries and keys are vectors of ' + dk + ' numbers. How many rows and how many columns has the table Q·K<sup>T</sup>?'],
+      fields: [{ label: 'rows', ans: N, tol: 0 }, { label: 'columns', ans: N, tol: 0 }],
+      why: ['Q has one row per token: ' + N + ' × ' + dk + '. K<sup>T</sup> is K on its side: ' + dk + ' × ' + N + '.', 'A product of a ' + N + ' × ' + dk + ' and a ' + dk + ' × ' + N + ' table is <b>' + N + ' × ' + N + '</b>: one score for every pair of tokens. The length of the vectors, ' + dk + ', drops out.'] });
+    return Object.assign(base, {
+      q: ['A prompt has ' + N + ' tokens. In one head, value vectors have ' + dk + ' numbers. How many numbers are there in the head’s output Z for the whole prompt?'],
+      fields: [{ label: 'numbers in Z', ans: N * dk, tol: 0 }],
+      why: ['Z = A·V. A is ' + N + ' × ' + N + ' and V is ' + N + ' × ' + dk + ', so Z is ' + N + ' × ' + dk + ': one vector of ' + dk + ' numbers for each of the ' + N + ' tokens.', N + ' · ' + dk + ' = <b>' + (N * dk) + '</b>.'] });
+  };
+
+  T.loss = (r) => {
+    const p = pick(r, [0.9, 0.8, 0.5, 0.25, 0.2, 0.1, 0.05, 0.02]);
+    return { kind: 'num', topic: 'Loss at one position', sec: 'training', data: { p },
+      q: ['During training, the model gives the token that really comes next a probability of ' + n(p) + '. What is the loss at this position? Use the natural logarithm and give two decimals.'],
+      fields: [{ label: 'loss', ans: -Math.log(p) }],
+      why: ['The loss is minus the logarithm of the probability given to the right token: −ln(' + n(p) + ') = <b>' + f(-Math.log(p)) + '</b>.',
+        'A probability of 1 would give a loss of 0. The smaller the probability, the larger the loss.', xl('=-LN(' + String(p) + ')')] };
+  };
+
+  T.cosine = (r) => {
+    const pool = [[3, 4], [4, 3], [-3, 4], [4, -3], [0, 5], [5, 0], [6, 8], [8, 6], [5, 12], [12, 5], [-4, 3]];
+    let a, c;
+    do { a = pick(r, pool); c = pick(r, pool); } while (a === c || a[0] * c[1] === a[1] * c[0]);
+    const la = Math.hypot(a[0], a[1]), lc = Math.hypot(c[0], c[1]), cs = dot(a, c) / (la * lc);
+    return { kind: 'num', topic: 'Cosine similarity', sec: 'vectors', data: { a, c },
+      q: ['Two tokens have the embeddings a = ' + vt(a) + ' and b = ' + vt(c) + '. What is their cosine similarity? Give two decimals.'],
+      fields: [{ label: 'cosine similarity', ans: cs }],
+      why: ['Dot product: ' + prod(a, c) + ' = ' + n(dot(a, c)) + '.', 'Lengths: √(' + n(a[0] * a[0]) + ' + ' + n(a[1] * a[1]) + ') = ' + n(la) + ' and √(' + n(c[0] * c[0]) + ' + ' + n(c[1] * c[1]) + ') = ' + n(lc) + '.',
+        'Cosine similarity is the dot product divided by both lengths: ' + n(dot(a, c)) + ' ∕ (' + n(la) + ' · ' + n(lc) + ') = <b>' + f(cs) + '</b>.'] };
+  };
+
+  T.resid = (r) => {
+    const x = vec2(r, -2, 3), a = [int(r, -4, 4) / 2, int(r, -4, 4) / 2], m = [int(r, -4, 4) / 2, int(r, -4, 4) / 2];
+    return { kind: 'num', topic: 'The residual stream', sec: 'stream', data: { x, a, m },
+      q: ['A token’s vector in the stream is x = ' + vt(x) + ' when it enters a layer. In this layer, attention delivers ' + vt(a) + ' for the token and the MLP delivers ' + vt(m) + '.',
+        'What is the token’s vector when it leaves the layer?'],
+      fields: [{ label: '1st number', ans: x[0] + a[0] + m[0] }, { label: '2nd number', ans: x[1] + a[1] + m[1] }],
+      why: ['Neither part replaces the vector. Each result is added to what is already in the stream.',
+        vt(x) + ' + ' + vt(a) + ' + ' + vt(m) + ' = <b>' + vt([x[0] + a[0] + m[0], x[1] + a[1] + m[1]]) + '</b>'] };
+  };
+
+  // -------------------------------------------------- one right option
+  const single = (topic, sec, q, right, wrong, why) => (r) => ({ kind: 'single', topic, sec, q: [q], why: [why],
+    options: shuffle(r, [[right, true]].concat(wrong.map((w) => [w, false]))).map(([t, ok]) => ({ t, ok })) });
+  T.s_mask = single('Causal mask', 'attention', 'What does the causal mask do in the attention of a decoder?',
+    'It stops every token from reading the tokens that come after it.',
+    ['It hides the tokens that the model finds unimportant.', 'It stops a token from reading itself.', 'It makes later positions available before the softmax.'],
+    'The scores of later positions are set to −∞ before the softmax, so their weights become 0. During training this keeps a token from copying the answer.');
+  T.s_learned = single('What is learned', 'paper', 'Which of these are learned in training and then stay the same for every prompt?',
+    'The tables W<sub>Q</sub>, W<sub>K</sub> and W<sub>V</sub>',
+    ['The attention weights', 'The scores Q·K<sup>T</sup>', 'The query, key and value vectors of the tokens'],
+    'Only the W tables are parameters. Queries, keys, values, scores and weights are all worked out from them and from the text, new for every prompt.');
+  T.s_what = single('Weighted sum', 'attention', 'The output of an attention head is a weighted sum. A weighted sum of what?',
+    'The value vectors of the tokens the reader may read',
+    ['The key vectors of the tokens the reader may read', 'The query vectors of all tokens', 'The attention weights of all heads'],
+    'Queries and keys only decide the weights. What is multiplied by the weights and added up is the values.');
+  T.s_final = single('The last softmax', 'readout', 'What does the softmax at the very end of the model produce?',
+    'A probability for every token in the vocabulary',
+    ['The attention weights of the last layer', 'The next token', 'One vector for every token of the prompt'],
+    'The final vector of the last position is turned into one logit per vocabulary token, and softmax makes probabilities of them. Choosing a token from those is a separate step.');
+  T.s_order = single('Word order', 'vectors', 'Attention treats the tokens it reads as a bag. Where does the model get the order of the words from?',
+    'From position information that is added to the token vectors',
+    ['From the unembedding, which numbers the tokens', 'From the MLP, which counts the tokens', 'From the tokeniser, which sorts the tokens'],
+    'Without position information, “Kari likes milk” and “milk likes Kari” would look the same to attention. So a signal that depends on the position is added to every token’s vector before the first layer.');
+  T.s_move = single('Parts of a block', 'machine', 'Which part of a transformer block moves information from one token position to another?',
+    'Attention', ['The MLP (feed-forward network)', 'Layer normalisation', 'The residual connection'],
+    'The MLP, layer normalisation and the residual connection all work on one position at a time. Attention is the only step in which positions exchange anything.');
+  T.s_dk = single('The formula', 'paper', 'In softmax( Q·K<sup>T</sup> ∕ √d<sub>k</sub> ), what is d<sub>k</sub>?',
+    'How many numbers a query or key vector has', ['How many tokens the prompt has', 'How many heads the layer has', 'How many tokens the vocabulary has'],
+    'A dot product over more numbers tends to be larger. Dividing by the square root of the vector length keeps the scores in a range where softmax does not put everything on one token.');
+  T.s_temp = single('Temperature', 'readout', 'What happens as the temperature goes towards 0?',
+    'The likeliest token is chosen almost every time.', ['All tokens become equally likely.', 'The model stops after one token.', 'The model knows more facts.'],
+    'Dividing the logits by a small number stretches them apart, so softmax puts nearly all the probability on the largest. Temperature changes how a choice is made, not what the model knows.');
+  T.s_resid = single('Residual connection', 'stream', 'What does the residual connection do with the result of attention or of the MLP?',
+    'It adds the result to the vector that is already in the stream.', ['It replaces the vector in the stream by the result.', 'It normalises the result.', 'It sends the result to the next token position.'],
+    'The stream carries each token’s vector upwards. Every part reads from it and adds its contribution; nothing is overwritten.');
+  T.s_square = single('Cost of attention', 'attention', 'A prompt is made twice as long. Roughly how does the number of scores one head computes change?',
+    'It becomes four times as large.', ['It doubles.', 'It stays the same.', 'It grows by the square root of two.'],
+    'Every token is compared with every token it may read, so the table Q·K<sup>T</sup> has N × N cells. Twice the N gives four times the cells.');
+
+  // ------------------------------------------- several right options
+  const POOLS = {
+    m_qkv: ['Query, key and value', 'paper', 'Which statements about queries, keys and values are right?', [
+      ['A token’s query is compared with the key of every token it is allowed to read.', 1],
+      ['The output of a head for one token is a weighted sum of value vectors.', 1],
+      ['One token has a query, a key and a value, made from the same vector with three different learned tables.', 1],
+      ['Queries and keys decide the weights; the values are what the weights are applied to.', 1],
+      ['The key vectors are what gets added up into the output.', 0, 'The values are added up, not the keys.'],
+      ['Softmax turns the value vectors into probabilities over the vocabulary.', 0, 'Inside attention, softmax turns a row of scores into weights. It does not touch the values.'],
+      ['The causal mask makes later positions available before the softmax.', 0, 'The mask removes later positions.'],
+      ['Query, key and value are three names for the same vector.', 0, 'They come from three different tables and are in general different.'],
+      ['The attention weights are stored in the model after training.', 0, 'The weights are computed anew for every prompt. The W tables are what is stored.']]],
+    m_matrix: ['The attention matrix', 'attention', 'Which statements about the attention matrix of one head in a decoder are right?', [
+      ['Every weight above the diagonal is 0.', 1],
+      ['Row i shows where token i reads from.', 1],
+      ['Every row adds up to 1.', 1],
+      ['The first token puts all its weight on itself.', 1],
+      ['Every column adds up to 1.', 0, 'A column is one token being read. It can be read by many readers or by none.'],
+      ['It is symmetric: if one token reads another, the other reads it back just as much.', 0, 'With a causal mask the earlier token cannot read the later one at all.'],
+      ['Once the model is trained, the matrix is the same for every prompt.', 0, 'It is worked out from the tokens of the prompt each time.'],
+      ['It has one row for every token in the vocabulary.', 0, 'It has one row and one column for every token of the prompt.']]],
+    m_heads: ['Several heads', 'paper', 'Which statements about the heads of one layer are right?', [
+      ['Each head has its own W<sub>Q</sub>, W<sub>K</sub> and W<sub>V</sub>.', 1],
+      ['For each token, the outputs of the heads are joined end to end and multiplied by W<sub>O</sub>.', 1],
+      ['Two heads can put their weight on different tokens for the same reader.', 1],
+      ['All heads of a layer read the same input vectors.', 1],
+      ['The heads work one after another, each reading the output of the one before.', 0, 'The heads of a layer work side by side on the same input. Layers come one after another.'],
+      ['Each head reads its own part of the prompt: the first head the first half, the second the rest.', 0, 'Every head can read every token the mask allows.'],
+      ['More heads let the model read a longer prompt.', 0, 'The length a model can read is set by its position information and its cost, not by the number of heads.'],
+      ['All heads of a layer end up with the same attention weights.', 0, 'They have different learned tables, so they attend differently.']]],
+    m_mlp: ['The MLP', 'mlp', 'Which statements about the MLP (feed-forward network) in a transformer block are right?', [
+      ['It works on each token position separately.', 1],
+      ['It uses the same learned numbers at every position.', 1],
+      ['It contains a non-linearity.', 1],
+      ['Its result is added to the vector in the stream.', 1],
+      ['It moves information from one position to another.', 0, 'Only attention does that.'],
+      ['It has no learned numbers of its own.', 0, 'Most of the weights of a transformer are in its MLPs.'],
+      ['Its result replaces the vector in the stream.', 0, 'The result is added; nothing in the stream is overwritten.'],
+      ['It is applied once, after the last layer.', 0, 'Every block has its own MLP.']]],
+    m_gen: ['Writing text', 'readout', 'Which statements about how a language model writes text are right?', [
+      ['At each step it gives a probability to every token in its vocabulary.', 1],
+      ['Text is made one token at a time: draw a token, append it, run the model again.', 1],
+      ['A temperature below 1 makes the likeliest token more likely still.', 1],
+      ['Top-k keeps the k likeliest tokens and shares the probability among them.', 1],
+      ['A higher temperature makes the text more predictable.', 0, 'A higher temperature evens the probabilities out, so unlikely tokens are drawn more often.'],
+      ['The model always outputs the most probable token.', 0, 'Only if it is set up that way. Normally a token is drawn at random according to the probabilities.'],
+      ['Changing the temperature changes the weights of the model.', 0, 'Temperature only rescales the logits when a token is chosen.'],
+      ['Top-p keeps the same number of tokens whatever their probabilities.', 0, 'Top-p keeps as many tokens as it takes to reach the probability p. That number changes from step to step.']]],
+    m_ctx: ['Prompt and weights', 'rag', 'Which statements about text in the prompt and knowledge in the weights are right?', [
+      ['Text in the prompt can change the answer without changing a single weight.', 1],
+      ['What a model learned in training can be out of date when the model is used.', 1],
+      ['With retrieval, the retrieved text is put into the prompt, where attention can read it.', 1],
+      ['A model can give a fluent answer that is wrong.', 1],
+      ['With retrieval, the retrieved documents update the weights before the answer is written.', 0, 'Nothing is updated. The documents are only read, as part of the prompt.'],
+      ['A source reference next to an answer proves that the source supports the answer.', 0, 'A reference can be attached to a claim the source does not make. It has to be checked.'],
+      ['A retrieved passage guarantees a correct answer.', 0, 'The model can still ignore or misread the passage, or the passage can be wrong.'],
+      ['Every prompt a model reads changes its weights a little.', 0, 'Weights change in training. Reading a prompt changes nothing in the model.']]],
+  };
+  for (const id in POOLS) {
+    const [topic, sec, q, pool] = POOLS[id];
+    T[id] = (r) => {
+      const nt = int(r, 2, 3);
+      const opts = shuffle(r, shuffle(r, pool.filter((s) => s[1])).slice(0, nt).concat(shuffle(r, pool.filter((s) => !s[1])).slice(0, 5 - nt)));
+      return { kind: 'multi', topic, sec, q: [q + ' Tick all that are right.'], options: opts.map(([t, ok, why]) => ({ t, ok: !!ok, why: why || '' })), why: [] };
+    };
+  }
+
+  // ------------------------------------------------------------ order
+  const order = (topic, sec, q, items, why) => () => ({ kind: 'order', topic, sec, q: [q], items, why: [why] });
+  T.o_head = order('Order inside a head', 'paper', 'Put the steps by which one attention head computes its output in the right order.',
+    ['Make Q, K and V from the token vectors with the learned tables.', 'Take the dot product of every query with every key and divide by √d<sub>k</sub>.', 'Add the causal mask.', 'Apply softmax to each row.', 'Multiply the attention matrix by V.'],
+    'Read the formula from the inside out: softmax( Q·K<sup>T</sup> ∕ √d<sub>k</sub> + M ) · V. The mask has to come before the softmax, or the future would get a share of the weight.');
+  T.o_model = order('From prompt to next token', 'machine', 'Put the steps from a prompt to its next token in the right order.',
+    ['Split the text into tokens.', 'Replace every token by its vector and add position information.', 'Run the layers: attention and MLP, each adding to the stream.', 'Turn the final vector of the last position into one logit per vocabulary token.', 'Apply softmax to the logits.', 'Draw one token and append it to the text.'],
+    'Tokens, vectors, layers, logits, probabilities, choice. Then the whole thing runs again with the longer text.');
+  T.o_block = order('Order inside a block', 'stream', 'Put what happens to a token’s vector in one block of this page’s model in the right order.',
+    ['Layer normalisation, then attention reads from the positions it may read.', 'The result of attention is added to the stream.', 'Layer normalisation, then the MLP works on this position alone.', 'The result of the MLP is added to the stream.'],
+    'Attention first, MLP second, and each result is added to the stream before the next part reads from it. In this model, as in GPT-2, the normalisation comes before each part.');
+
+  // ------------------------------------------------------------ match
+  const match = (topic, sec, q, pairs, take, why) => (r) => ({ kind: 'match', topic, sec, q: [q], pairs: shuffle(r, pairs).slice(0, take), why: [why] });
+  T.x_parts = match('Parts and what they do', 'machine', 'Pair each part of a transformer with what it does.', [
+    ['Attention', 'fetches and mixes information from the positions a token may read'],
+    ['MLP (feed-forward network)', 'reworks each position on its own, with learned tables and a non-linearity'],
+    ['Residual connection', 'carries the vector on unchanged and adds a part’s result to it'],
+    ['Layer normalisation', 'rescales a vector before the next part works on it'],
+    ['Embedding', 'replaces a token by its learned vector'],
+    ['Unembedding', 'turns the final vector into one score for every token in the vocabulary']], 4,
+    'Attention is the only part that connects positions. The MLP and the normalisation work on one position at a time, and the residual connection is what makes every part add to the stream instead of overwriting it.');
+  T.x_roles = match('Query, key, value, weight', 'attention', 'Pair each term with what it stands for.', [
+    ['Query', 'what the reading token is looking for'],
+    ['Key', 'what a token can be found by'],
+    ['Value', 'what a token hands over when it is read'],
+    ['Attention weight', 'how large a share of one token’s value the reader takes']], 4,
+    'The query of the reader is compared with every key. The comparison gives the weights, and the weights are applied to the values.');
+  T.x_knobs = match('Choosing the next token', 'readout', 'Pair each setting with what it does.', [
+    ['Temperature', 'divides every logit by a number before the softmax'],
+    ['Top-k', 'keeps a fixed number of the likeliest tokens'],
+    ['Top-p', 'keeps the likeliest tokens until their probabilities add up to a set amount'],
+    ['Greedy decoding', 'always takes the likeliest token']], 4,
+    'All four act after the model has produced its logits. None of them changes what the model has learned.');
+  T.x_shapes = (r) => {
+    const N = pick(r, [5, 6, 7]), [d, dk] = pick(r, [[48, 24], [768, 64], [16, 8]]);
+    return { kind: 'match', topic: 'Sizes of the tables', sec: 'paper',
+      q: ['A prompt has ' + N + ' tokens. Each token’s vector in the stream has ' + d + ' numbers, and in the head we look at, queries and keys have ' + dk + '. Pair each table with its size (rows × columns).'],
+      pairs: [['X', N + ' × ' + d], ['W<sub>Q</sub>', d + ' × ' + dk], ['Q', N + ' × ' + dk], ['Q·K<sup>T</sup>', N + ' × ' + N]],
+      why: ['Tokens are rows. X·W<sub>Q</sub> must give one query of ' + dk + ' numbers per token, so W<sub>Q</sub> is ' + d + ' × ' + dk + ' and Q is ' + N + ' × ' + dk + '. Q·K<sup>T</sup> has one score for every pair of tokens: ' + N + ' × ' + N + '.'] };
+  };
+
+  // ---------------------------------------------------- reading a figure
+  /** A causal attention matrix with two decimals whose rows add up to exactly 1. */
+  function randomA(r, N) {
+    return Array.from({ length: N }, (_, i) => {
+      const raw = Array.from({ length: i + 1 }, () => Math.exp(r() * 3));
+      const cents = raw.map((x) => Math.round(x / sum(raw) * 100));
+      cents[cents.indexOf(Math.max(...cents))] += 100 - sum(cents);
+      return Array.from({ length: N }, (_, j) => (j <= i ? cents[j] / 100 : 0));
+    });
+  }
+  T.f_read = (r) => {
+    const toks = pick(r, SENT4), N = 4, i = int(r, 2, 3);
+    let A, top;
+    do { A = randomA(r, N); top = A[i].indexOf(Math.max(...A[i])); } while (A[i].filter((x) => x > A[i][top] - 0.08).length > 1 || A.some((row) => row.some((x, j) => x < 0)));
+    return { kind: 'single', figure: true, topic: 'Reading an attention matrix', sec: 'attention', data: { A, i },
+      q: ['The attention matrix of one head for ' + tk(toks.join(' ')) + ':', { mat: A, rows: toks, cols: toks, name: 'A', heat: true }, 'Which token does ' + tk(toks[i]) + ' take the most from?'],
+      options: toks.map((w, j) => ({ t: tk(w), ok: j === top })),
+      why: ['Rows are readers. Find the row of ' + tk(toks[i]) + ' and look along it: the largest weight, ' + f(A[i][top]) + ', is in the column of ' + tk(toks[top]) + '. Looking down a column instead tells you who reads a token, which is a different question.'] };
+  };
+  T.f_fault = (r) => {
+    const toks = pick(r, SENT), N = 3, A = randomA(r, N), kind = pick(r, ['future', 'sum', 'neg', 'none', 'future', 'sum']);
+    let bad = -1, why;
+    if (kind === 'future') { bad = int(r, 0, 1); const j = bad + 1, src = A[bad].indexOf(Math.max(...A[bad])); A[bad][src] = Math.round((A[bad][src] - 0.2) * 100) / 100; A[bad][j] = 0.2;
+      why = 'The row of ' + tk(toks[bad]) + ' has a weight on ' + tk(toks[j]) + ', which comes later. With a causal mask that weight has to be 0.'; }
+    else if (kind === 'sum') { bad = int(r, 1, 2); const j = A[bad].indexOf(Math.max(...A[bad])); A[bad][j] = Math.round((A[bad][j] + pick(r, [0.2, -0.2, 0.3])) * 100) / 100;
+      why = 'The row of ' + tk(toks[bad]) + ' adds up to ' + f(sum(A[bad])) + '. Softmax always gives a row that adds up to 1.'; }
+    else if (kind === 'neg') { bad = 2; const j = A[bad].indexOf(Math.min(...A[bad])), k = A[bad].indexOf(Math.max(...A[bad])); const m = A[bad][j] + 0.1; A[bad][k] = Math.round((A[bad][k] + m) * 100) / 100; A[bad][j] = -0.1;
+      why = 'The row of ' + tk(toks[bad]) + ' has a negative weight. Softmax gives e to the power of something, divided by a positive sum, and that is never negative.'; }
+    else why = 'Nothing above the diagonal, no negative weight, and every row adds up to 1. This is a possible attention matrix.';
+    return { kind: 'single', figure: true, topic: 'Is this an attention matrix?', sec: 'paper', data: { A, bad },
+      q: ['Someone claims this is the attention matrix of one head in a decoder, for ' + tk(toks.join(' ')) + ':', { mat: A, rows: toks, cols: toks, name: 'A', heat: true }, 'Which row cannot be right?'],
+      options: toks.map((w, i) => ({ t: 'The row of ' + tk(w), ok: i === bad })).concat([{ t: 'None. Every row is possible.', ok: bad < 0 }]),
+      why: [why] };
+  };
+  T.f_block = (r) => {
+    const parts = [['A', 'attention', 'A is the only box that also receives the vectors of other tokens. Attention is the one part in which token positions exchange information.'],
+      ['B', 'the MLP (feed-forward network)', 'B receives nothing but this token’s own vector. The MLP reworks every position separately. A cannot be the MLP, because it also reads the tokens before.'],
+      ['C', 'the residual connection', 'The line runs straight past a part and meets that part’s result at a plus sign. That is the residual connection: the old vector is carried on and the result is added to it.']];
+    const k = int(r, 0, 2);
+    return { kind: 'single', figure: true, topic: 'Reading a block diagram', sec: 'machine', data: { k },
+      q: ['One transformer block, drawn for a single token. Its vector travels upwards.', { block: true }, 'Which letter marks ' + parts[k][1] + '?'],
+      options: parts.map((p, i) => ({ t: p[0], ok: i === k })), fixed: true,
+      why: [parts[k][2]] };
+  };
+
+  // ------------------------------------------------------------- sets
+  const IDS = Object.keys(T);
+  const BANK = {
+    num: ['wsum', 'score', 'softmax', 'mask', 'project', 'chain', 'temp', 'topk', 'topp', 'count', 'loss', 'cosine', 'resid'],
+    single: IDS.filter((k) => k.startsWith('s_')), multi: IDS.filter((k) => k.startsWith('m_')),
+    order: IDS.filter((k) => k.startsWith('o_')), match: IDS.filter((k) => k.startsWith('x_')), fig: IDS.filter((k) => k.startsWith('f_')),
+  };
+  const MODES = {
+    mixed: { label: 'Mixed set', take: [['num', 5], ['multi', 2], ['single', 2], ['order', 1], ['match', 1], ['fig', 1]] },
+    calc: { label: 'Only calculations', take: [['num', 8]] },
+    concept: { label: 'Only concepts', take: [['multi', 3], ['single', 2], ['order', 1], ['match', 1], ['fig', 1]] },
+  };
+  const CORE = ['wsum', 'softmax', 'mask'];     // every set with calculations has these three
+  function make(id, seed) {
+    const t = T[id](P.rng(seed));
+    t.id = id; t.seed = seed;
+    if (t.kind === 'order') t.shown = shuffleNotSorted(P.rng(seed + 7), t.items.map((_, i) => i));
+    if (t.kind === 'match') t.right = shuffle(P.rng(seed + 7), t.pairs.map((_, i) => i));
+    return t;
+  }
+  function shuffleNotSorted(r, a) { let s; do { s = shuffle(r, a); } while (s.every((x, i) => x === a[i])); return s; }
+  /** The task ids of a fresh set, calculations and concepts interleaved. */
+  function plan(mode, r) {
+    const ids = [];
+    for (const [kind, k] of MODES[mode].take) {
+      let pool = shuffle(r, BANK[kind]);
+      if (kind === 'num') pool = CORE.concat(pool.filter((x) => !CORE.includes(x)));
+      ids.push(...pool.slice(0, k));
+    }
+    const nums = shuffle(r, ids.filter((id) => BANK.num.includes(id))), rest = shuffle(r, ids.filter((id) => !BANK.num.includes(id)));
+    const out = [];
+    while (nums.length || rest.length) { if (nums.length) out.push(nums.shift()); if (rest.length) out.push(rest.shift()); }
+    return out;
+  }
+
+  // ----------------------------------------------------------- marking
+  const parseNum = (s) => { const t = String(s == null ? '' : s).trim().replace(/\s+/g, '').replace('−', '-').replace(',', '.'); return t === '' ? NaN : Number(t); };
+  /** Points for an answer, between 0 and 1, and what was right. */
+  function grade(t, ans) {
+    if (t.kind === 'num') {
+      const ok = t.fields.map((fl, i) => { const x = parseNum(ans[i]); return Number.isFinite(x) && Math.abs(x - fl.ans) <= (fl.tol == null ? 0.011 : fl.tol) + 1e-9; });
+      return { score: ok.filter(Boolean).length / ok.length, ok };
+    }
+    if (t.kind === 'single') return { score: ans != null && t.options[ans] && t.options[ans].ok ? 1 : 0 };
+    if (t.kind === 'multi') {
+      const right = t.options.filter((o, i) => o.ok && ans.includes(i)).length, wrong = t.options.filter((o, i) => !o.ok && ans.includes(i)).length;
+      return { score: Math.max(0, right - wrong) / t.options.filter((o) => o.ok).length, right, wrong };
+    }
+    if (t.kind === 'order') { const ok = ans.map((x, i) => x === i); return { score: ok.filter(Boolean).length / ok.length, ok }; }
+    const ok = t.pairs.map((_, i) => ans[i] === i);
+    return { score: ok.filter(Boolean).length / ok.length, ok };
+  }
+
+  return { T, BANK, MODES, make, plan, grade, parseNum, fmt: { f, n, vt } };
+})();
+if (typeof module !== 'undefined') module.exports = Quiz;
 
 /* ===== core.js ===== */
 /* ---------------------------------------------------------------------------
@@ -2832,13 +3711,13 @@ const App = (() => {
 
   // ------------------------------------------- Figure 8: one head, one reader
   const STEPS = [
-    ['Make a query', (c) => ['The reading token turns its own vector ', el('i', { text: 'x' }), ' into a query: ', el('span', { class: 'rq', html: 'q = W<sub>Q</sub>·x' }), '. W', el('sub', { text: 'Q' }), ' is a table of learned numbers that belongs to this head. Read the query as the question this token asks.']],
-    ['Every token offers a key', () => ['Every token, the reader included, turns its vector into a key in the same way: ', el('span', { class: 'rk', html: 'k = W<sub>K</sub>·x' }), '. A key says what this token can be found by.']],
+    ['Make a query', (c) => ['The reading token turns its own vector ', el('i', { text: 'x' }), ' into a query: ', el('span', { class: 'rq', html: 'q = x·W<sub>Q</sub>' }), '. W', el('sub', { text: 'Q' }), ' is a table of learned numbers that belongs to this head. Read the query as the question this token asks.']],
+    ['Every token offers a key', () => ['Every token, the reader included, turns its vector into a key in the same way: ', el('span', { class: 'rk', html: 'k = x·W<sub>K</sub>' }), '. A key says what this token can be found by.']],
     ['Compare the query with each key', (c) => ['Multiply the query and a key number by number, add up, and divide by √' + c.dh + ' ≈ ' + Math.sqrt(c.dh).toFixed(1) + ': ', el('b', { text: 'score = q · k ∕ √d' }), '. A high score means “this is what I was looking for”. Pick a row to see its sum worked out below.']],
     ['Hide the future', (c) => [c.later ? c.later + (c.later === 1 ? ' token comes' : ' tokens come') + ' after the reader. Their scores are set to −∞, so they will get a weight of exactly 0.'
       : 'Tokens after the reader would get a score of −∞ and a weight of 0. This reader is the last token, so nothing is hidden. Pick an earlier reader to see the mask at work.']],
     ['Turn scores into weights', () => ['Softmax: ', el('b', { text: 'weight = e^score ∕ (sum of e^score over all rows)' }), '. The weights are positive and add up to 100%. These weights are what people mean by “the attention pattern”.']],
-    ['Collect the values', () => ['Every token also offers a value, ', el('span', { class: 'rv', html: 'v = W<sub>V</sub>·x' }), ': what it hands over when it is read. The reader takes all the values at once, each scaled by its weight, and adds them up.']],
+    ['Collect the values', () => ['Every token also offers a value, ', el('span', { class: 'rv', html: 'v = x·W<sub>V</sub>' }), ': what it hands over when it is read. The reader takes all the values at once, each scaled by its weight, and adds them up.']],
     ['Write the result into the stream', (c) => ['The mix goes through one more learned table, W', el('sub', { text: 'O' }), ', which turns it back into ' + c.D + ' numbers, and is ', el('b', { text: 'added' }), ' to the reader’s own vector: ', el('b', { html: 'x ← x + W<sub>O</sub>·mix' }), '. The reader now carries a piece of what it read.']],
   ];
 
@@ -3143,9 +4022,356 @@ const App = (() => {
   });
 })();
 
+/* ===== figs-paper.js ===== */
+/* ---------------------------------------------------------------------------
+   Section 6, attention on paper: one head with three tokens and two numbers
+   per vector. Every table of the matrix form is on screen, every result can
+   be opened to see the sum behind it, and the numbers can be changed.
+--------------------------------------------------------------------------- */
+(() => {
+  'use strict';
+  const { el, sv, clear, $, fmt, figure, tok } = App;
+  const P = Paper;
+
+  const whole = (x) => Math.abs(x - Math.round(x)) < 1e-9;
+  /** A number the way you would write it on paper: whole numbers plain, the rest with d decimals. */
+  const num = (x, d = 2) => (x === -Infinity ? '−∞' : whole(x) ? fmt.num(Math.round(x), 0) : fmt.num(x, d));
+  const fac = (x, d) => (x < 0 ? '(' + num(x, d) + ')' : num(x, d));       // a negative factor goes in brackets
+  const vecText = (v, d) => '(' + v.map((x) => num(x, d)).join(', ') + ')';
+  const sub = (s) => el('sub', { text: s });
+  const ROLE = { Q: 'q', K: 'k', V: 'v' };
+  const NAMES = { Q: 'query', K: 'key', V: 'value' };
+  const role = (p) => el('span', { class: 'r' + ROLE[p], text: p });
+  const wName = (p) => el('span', { class: 'pm-w' }, 'W', sub(p));
+  const no = (t) => el('i', { class: 'pp-no', lang: 'no', text: t });
+
+  const STEPS = [
+    ['Project', () => ['Every token is one row of X. Multiplying X by three learned tables gives three new tables with a row for each token: ', role('Q'), ' = X·W', sub('Q'), ' holds the queries, ', role('K'), ' = X·W', sub('K'),
+      ' the keys and ', role('V'), ' = X·W', sub('V'), ' the values. In Norwegian: ', no('lærte projeksjoner'), '. The three W tables are what training has learned. Every number further down is worked out from them, new for each text.']],
+    ['Scores', () => ['Every query meets every key. The number in row ', el('i', { text: 'i' }), ', column ', el('i', { text: 'j' }), ' of ', role('Q'), '·', role('K'), el('sup', { text: 'T' }),
+      ' is the dot product (', no('skalarprodukt'), ') of token ', el('i', { text: 'i' }), '’s query and token ', el('i', { text: 'j' }), '’s key. K', el('sup', { text: 'T' }), ' is K laid on its side, so that each key is a column.']],
+    ['Scale', (c) => ['Every score is divided by √d', sub('k'), '. Here d', sub('k'), ' is the length of a query or key vector: ' + c.dk + ' numbers, so the divisor is √' + c.dk + ' ≈ ' + Math.sqrt(c.dk).toFixed(3) + '.']],
+    ['Mask', () => ['The causal mask (', no('kausalmaske'), ') M is added: 0 where a token may read, which is itself and everything before it, and −∞ for every token after it. A score of −∞ cannot survive the next step, so the future is shut out.']],
+    ['Softmax per row', () => ['Row by row (', no('radvis'), '): take e to the power of each score and divide by the total of the row. e to the power of −∞ is 0, so masked tokens get a weight of exactly 0. Every row now adds up to 1. This table is the attention matrix, A.']],
+    ['Weighted sum', () => ['Each row of A·', role('V'), ' is one token’s output: every value vector it may read, multiplied by its weight, all added up (', no('vektet sum'),
+      '). This is what the head delivers for that token, before it is joined to the other heads’ outputs.']],
+  ];
+
+  /* The textbook formula, with the part each step computes. */
+  function formulaLine(step) {
+    const part = (steps, ...kids) => el('span', { class: 'pf' + (steps.includes(step) ? ' on' : '') }, kids);
+    return [part([5], 'Z = '), part([4], 'softmax('), ' ', part([0, 1], role('Q')), part([1], '·'), part([0, 1], role('K'), el('sup', { text: 'T' })), ' ', part([2], '∕ √d', sub('k')), ' ',
+      part([3], '+ M'), ' ', part([4], ')'), ' ', part([5], '·'), ' ', part([0, 5], role('V'))];
+  }
+
+  /**
+   * A matrix as a real table with brackets. o: {name, shape, cls, rows: [labels] | null, cols: [labels] | null, rowOn, colOn,
+   * cell(i, j) -> {text, cls, style, key, label, pick} or {input: {value, label, set}}}
+   */
+  function mat(nr, nc, o) {
+    const t = el('table', { class: 'pm-t' });
+    if (o.cols) {
+      const hr = el('tr', null, o.rows ? el('td', { class: 'pm-corner' }) : null);
+      for (let j = 0; j < nc; j++) hr.append(el('th', { scope: 'col', class: 'pm-cl' + (o.colOn === j ? ' on' : '') }, o.cols[j]));
+      t.append(el('thead', null, hr));
+    }
+    const tb = el('tbody');
+    for (let i = 0; i < nr; i++) {
+      const tr = el('tr', { class: (i === 0 ? 'first ' : '') + (i === nr - 1 ? 'last ' : '') + (o.rowOn === i ? 'on' : '') });
+      if (o.rows) tr.append(el('th', { scope: 'row', class: 'pm-rl' }, el('span', { class: 'tok' + (o.rowOn === i ? ' reader' : ''), text: o.rows[i] })));
+      for (let j = 0; j < nc; j++) {
+        const c = o.cell(i, j);
+        const td = el('td', { class: 'pm-c' + (j === 0 ? ' c0' : '') + (j === nc - 1 ? ' c1' : '') + (c.cls ? ' ' + c.cls : ''), style: c.style });
+        if (c.input) {
+          const inp = el('input', { type: 'number', class: 'pm-in', step: '1', min: '-9', max: '9', value: String(c.input.value), 'aria-label': c.input.label });
+          inp.addEventListener('input', () => { const v = parseFloat(inp.value.replace(',', '.')); if (Number.isFinite(v)) c.input.set(Math.max(-99, Math.min(99, v))); });
+          inp.addEventListener('change', () => { if (!Number.isFinite(parseFloat(inp.value))) { inp.value = '0'; c.input.set(0); } });
+          td.append(inp);
+        } else if (c.pick) td.append(el('button', { type: 'button', class: 'pm-b', 'aria-label': c.label, data: { pk: c.key }, onclick: c.pick, text: c.text }));
+        else td.append(el('span', { class: 'pm-s', text: c.text }));
+        tr.append(td);
+      }
+      tb.append(tr);
+    }
+    t.append(tb);
+    return el('div', { class: 'pm' + (o.cols ? '' : ' nocols') + (o.wide ? ' wide' : '') + (o.cls ? ' ' + o.cls : '') },
+      el('div', { class: 'pm-name' }, el('span', { class: 'pm-nm' }, o.name), o.shape ? el('span', { class: 'pm-shape', text: o.shape }) : null), t);
+  }
+  App.mat = mat;       // the tasks in section 13 draw their tables with the same component
+  const op = (...kids) => el('div', { class: 'pp-op' }, kids);
+  const decimals = (M) => M.some((r) => r.some((x) => Number.isFinite(x) && !whole(x)));
+
+  /** Vectors drawn as arrows (or dots) on a flat page. items: [{v, cls, label, dot, dim, strong}] */
+  function plane(items, o = {}) {
+    const W = 240;
+    let x0 = 0, x1 = 0, y0 = 0, y1 = 0;
+    for (const it of items) { x0 = Math.min(x0, it.v[0]); x1 = Math.max(x1, it.v[0]); y0 = Math.min(y0, it.v[1]); y1 = Math.max(y1, it.v[1]); }
+    const span = Math.max(x1 - x0, y1 - y0, 2) + 1.5, mx = (x0 + x1) / 2, my = (y0 + y1) / 2, s = W / span;
+    const px = (v) => [W / 2 + (v[0] - mx) * s, W / 2 - (v[1] - my) * s];
+    const [c, cy] = px([0, 0]);
+    const svg = sv('svg', { class: 'pp-plane', viewBox: '0 0 ' + W + ' ' + W, width: W, height: W, role: 'img', 'aria-label': o.label || '' });
+    for (let g = Math.ceil(mx - span / 2); g <= Math.floor(mx + span / 2); g++) {
+      const gx = px([g, 0])[0];
+      if (g) svg.append(sv('line', { class: 'grid', x1: gx, y1: 0, x2: gx, y2: W }), sv('text', { class: 'tick', x: gx, y: cy + 12, 'text-anchor': 'middle' }, num(g)));
+    }
+    for (let g = Math.ceil(my - span / 2); g <= Math.floor(my + span / 2); g++) {
+      const gy = px([0, g])[1];
+      if (g) svg.append(sv('line', { class: 'grid', x1: 0, y1: gy, x2: W, y2: gy }), sv('text', { class: 'tick', x: c - 5, y: gy + 3.5, 'text-anchor': 'end' }, num(g)));
+    }
+    svg.append(sv('line', { class: 'ax', x1: 0, y1: cy, x2: W, y2: cy }), sv('line', { class: 'ax', x1: c, y1: 0, x2: c, y2: W }));
+    if (o.hull && o.hull.length > 1) svg.append(sv(o.hull.length > 2 ? 'polygon' : 'polyline', { class: 'hull', points: o.hull.map((v) => px(v).join(',')).join(' ') }));
+    const marks = items.map((it) => px(it.v));
+    const taken = marks.map(([x, y]) => [x - 7, y - 7, x + 7, y + 7]);
+    const mid = o.hull && o.hull.length ? px([o.hull.reduce((t, v) => t + v[0], 0) / o.hull.length, o.hull.reduce((t, v) => t + v[1], 0) / o.hull.length]) : [c, cy];
+    const labels = [];
+    items.forEach((it, n) => {
+      const [x, y] = marks[n];
+      const g = sv('g', { class: 'vec ' + it.cls + (it.dim ? ' dim' : '') + (it.strong ? ' strong' : '') });
+      const len = Math.hypot(x - c, y - cy);
+      if (it.dot) g.append(sv('circle', { cx: x, cy: y, r: it.strong ? 6 : 5 }));
+      else if (len < 1) g.append(sv('circle', { cx: c, cy, r: 3.5 }));
+      else {
+        const ux = (x - c) / len, uy = (y - cy) / len, hx = x - ux * 10, hy = y - uy * 10;
+        g.append(sv('line', { x1: c, y1: cy, x2: hx, y2: hy }),
+          sv('polygon', { points: [[x, y], [hx - uy * 4.6, hy + ux * 4.6], [hx + uy * 4.6, hy - ux * 4.6]].map((p) => p.map((v) => v.toFixed(1)).join(',')).join(' ') }));
+      }
+      svg.append(g);
+      if (!it.label) return;
+      const ref = it.dot ? mid : [c, cy];
+      const dx = x - ref[0], dy = y - ref[1], tw = it.label.length * 6.4 + 4;
+      const side = (right) => (right ? ['start', x + 10, y + 4] : ['end', x - 10, y + 4]);
+      const vert = (up) => ['middle', x, up ? y - 11 : y + 19];
+      let cands = [side(dx >= 0), vert(dy <= 0), vert(dy > 0), side(dx < 0)];
+      if (Math.abs(dy) > Math.abs(dx)) cands = [cands[1], cands[0], cands[3], cands[2]];
+      const box = ([anchor, lx, ly]) => { const x0 = anchor === 'start' ? lx : anchor === 'end' ? lx - tw : lx - tw / 2; return [x0, ly - 10, x0 + tw, ly + 3]; };
+      const free = (b) => b[0] >= 1 && b[2] <= W - 1 && b[1] >= 1 && b[3] <= W - 1 && !taken.some((t, k) => k !== n && b[0] < t[2] && b[2] > t[0] && b[1] < t[3] && b[3] > t[1]);
+      const best = cands.find((cand) => free(box(cand))) || cands[0];
+      taken.push(box(best));
+      labels.push(sv('text', { class: 'lab ' + it.cls, x: best[1].toFixed(1), y: best[2].toFixed(1), 'text-anchor': best[0] }, it.label));
+    });
+    svg.append(...labels);
+    return svg;
+  }
+
+  /** The "In Excel" box. en / no are HTML strings; ranges are written in italics. */
+  const excel = (en, nb, note) => el('div', { class: 'pp-xl' },
+    el('div', { class: 'pp-xl-h', text: 'In Excel' }),
+    el('div', { class: 'pp-xl-row' }, el('span', { text: 'English' }), el('code', { html: en })),
+    el('div', { class: 'pp-xl-row' }, el('span', { text: 'Norwegian' }), el('code', { html: nb })),
+    note ? el('p', { class: 'pp-xl-note' }, note) : null);
+
+  figure('fig-paper', (root) => {
+    const body = $('.fig-body', root);
+    const fresh = () => JSON.parse(JSON.stringify(P.DEFAULT));
+    let sheet = fresh();
+    const toks = sheet.tokens, N = toks.length;
+    let step = 0, reader = N - 1, col = 0, comp = 0, proj = 'Q', cover = false;
+    const shown = new Set();
+
+    const readerRow = el('div', { class: 'tokrow' });
+    const stepRow = el('div', { class: 'steps', role: 'group', 'aria-label': 'Step of the calculation' });
+    const formula = el('p', { class: 'pp-formula' });
+    const explain = el('div', { class: 'hd-explain', 'aria-live': 'polite' });
+    const eq = el('div', { class: 'pp-eq scroll-x' });
+    const work = el('div', { class: 'pp-work', 'aria-live': 'polite' });
+    const main = el('div', { class: 'pp-main' }, eq, work);
+    const coverBox = el('input', { type: 'checkbox', id: 'pp-cover' });
+    coverBox.addEventListener('change', () => { cover = coverBox.checked; shown.clear(); draw(); });
+    body.append(
+      el('div', { class: 'pp-top' },
+        el('div', null, el('div', { class: 'fig-h', text: 'The token that reads' }), el('div', { style: { height: '6px' } }), readerRow),
+        el('div', { class: 'pp-actions' },
+          el('label', { class: 'pp-check', for: 'pp-cover' }, coverBox, 'Cover the results'),
+          el('button', { type: 'button', class: 'btn small', text: 'New numbers', onclick: () => { sheet = P.randomSheet(Math.random); shown.clear(); draw(); } }),
+          el('button', { type: 'button', class: 'btn small', text: 'First example', onclick: () => { sheet = fresh(); shown.clear(); draw(); } }))),
+      el('div', { class: 'hd-steps' }, stepRow), formula, explain,
+      main);
+
+    // -- what is revealed while the results are covered
+    const key = (id, i, j) => step + id + i + '.' + j;
+    const group = (id, i, j) => (step === 0 || step >= 4 ? Array.from({ length: id === 'A' ? N : 2 }, (_, c) => key(id, i, c)) : [key(id, i, j)]);
+    const hid = (id, i, j) => cover && !shown.has(key(id, i, j));
+    const targetId = () => ['', 'S', 'C', 'D', 'A', 'Z'][step] || proj;
+    const targetShown = () => !cover || shown.has(key(targetId(), reader, step === 0 || step >= 4 ? 0 : col));
+
+    function choose(id, i, j) {
+      for (const k of group(id, i, j)) shown.add(k);
+      reader = i;
+      if (step === 0) proj = id;
+      else if (step === 5) comp = j;
+      else col = j;
+      draw(id + i + '.' + j);
+    }
+
+    /** A table whose cells can be pressed: the results of the current step. */
+    function result(id, name, M, o = {}) {
+      const square = M[0].length === N;
+      return mat(M.length, M[0].length, Object.assign({
+        name, shape: M.length + ' × ' + M[0].length, rows: toks, rowOn: reader, cols: square ? toks : null, colOn: square && step < 4 ? col : -1, cls: o.role || '', wide: decimals(M),
+        cell: (i, j) => {
+          const cov = hid(id, i, j);
+          const sel = i === reader && (step === 0 ? id === proj : step === 5 ? true : step === 4 ? true : j === col);
+          const strong = sel && (step === 5 ? j === comp : step === 4 ? j === col : true);
+          const extra = !cov && o.cellx ? o.cellx(i, j) : {};
+          return { text: cov ? '?' : num(M[i][j]), key: id + i + '.' + j, pick: () => choose(id, i, j),
+            label: (o.say || name) + ', row ' + toks[i] + (square ? ', column ' + toks[j] : ', number ' + (j + 1)) + (cov ? ': covered, press to show' : ': ' + num(M[i][j])),
+            cls: (cov ? 'hid ' : '') + (sel ? 'sel ' : '') + (strong ? 'strong ' : '') + (extra.cls || ''), style: extra.style };
+        },
+      }, o.mat || {}));
+    }
+    /** A table that is only shown: the inputs of the current step. */
+    const given = (name, M, o = {}) => mat(M.length, M[0].length, Object.assign({
+      name, shape: M.length + ' × ' + M[0].length, rows: toks, rowOn: reader, cols: M[0].length === N ? toks : null, colOn: M[0].length === N && step < 4 ? col : -1, cls: o.role || '', wide: decimals(M),
+      cell: (i, j) => Object.assign({ text: num(M[i][j]) }, o.cellx ? o.cellx(i, j) : {}),
+    }, o.mat || {}));
+    const heat = (A) => (i, j) => (A[i][j] > 0.004 ? { style: { backgroundColor: 'color-mix(in srgb, var(--ink) ' + Math.round(A[i][j] * 82) + '%, transparent)', color: A[i][j] > 0.52 ? 'var(--surface)' : null } } : { cls: 'zero' });
+
+    let fillEq = () => {};
+    function draw(focusKey) {
+      if (step === 5 && comp > 1) comp = 0;
+      clear(readerRow);
+      toks.forEach((w, i) => readerRow.append(tok(w, { button: true, cls: i === reader ? 'reader' : '', onclick: () => { reader = i; draw(); }, label: w + ', make this the token that reads' })));
+      clear(stepRow);
+      STEPS.forEach((s, i) => stepRow.append(el('button', { type: 'button', class: 'step' + (step === i ? ' on' : ''), 'aria-pressed': step === i ? 'true' : 'false', data: { pk: 'step' + i },
+        onclick: () => { step = i; draw('step' + i); } }, el('b', { text: i + 1 }), s[0])));
+      clear(formula).append(...formulaLine(step));
+      formula.setAttribute('aria-label', 'Z equals softmax of Q times K transposed, divided by the square root of d k, plus M, times V. Step ' + (step + 1) + ' is highlighted.');
+      clear(explain).append(el('b', { text: (step + 1) + '. ' + STEPS[step][0] + '. ' }), ...STEPS[step][1]({ dk: sheet.WQ[0].length }));
+
+      clear(eq);
+      main.className = 'pp-main ' + (step === 0 ? 'side' : 'stack');
+      if (step === 0) {
+        const hold = { Q: el('div'), K: el('div'), V: el('div') };
+        const input = (name, k, rows) => mat(sheet[k].length, 2, { name, shape: sheet[k].length + ' × 2', rows, rowOn: rows ? reader : -1,
+          cell: (i, j) => ({ input: { value: sheet[k][i][j], label: k + ', row ' + (rows ? rows[i] : i + 1) + ', number ' + (j + 1), set: (v) => { sheet[k][i][j] = v; shown.clear(); fill(); } } }) });
+        eq.append(el('div', { class: 'pp-eq1' }, input('X', 'X', toks),
+          el('div', { class: 'pp-fan' }, ['Q', 'K', 'V'].map((p) => el('div', { class: 'pp-term' + (p === proj ? ' on' : '') }, op('·'), input(wName(p), 'W' + p, null), op('='), hold[p])))));
+        fillEq = (h) => {
+          for (const p of ['Q', 'K', 'V']) clear(hold[p]).append(result(p, role(p), h[p], { role: ROLE[p], say: p }));
+        };
+      } else {
+        fillEq = (h) => {
+          clear(eq);
+          const dk = h.dk, row = el('div', { class: 'pp-row' });
+          if (step === 1) {
+            const KT = P.transpose(h.K);
+            row.append(given(role('Q'), h.Q, { role: 'q', cellx: (i) => ({ cls: i === reader ? 'qrow' : '' }) }), op('·'),
+              mat(2, N, { name: [role('K'), el('sup', { text: 'T' })], shape: '2 × ' + N, cls: 'k', cols: toks, colOn: col, cell: (i, j) => ({ text: num(KT[i][j]), cls: j === col ? 'kcol' : '' }) }), op('='),
+              result('S', ['Q·K', el('sup', { text: 'T' })], h.S, { say: 'Score' }));
+          } else if (step === 2) {
+            row.append(given(['Q·K', el('sup', { text: 'T' })], h.S, { cellx: (i, j) => ({ cls: i === reader && j === col ? 'sel' : '' }) }), op('∕ √' + dk), op('='), result('C', 'scaled scores', h.Sc, { say: 'Scaled score' }));
+          } else if (step === 3) {
+            row.append(given('scaled scores', h.Sc, { cellx: (i, j) => ({ cls: i === reader && j === col ? 'sel' : '' }) }), op('+'),
+              given('M', h.M, { cellx: (i, j) => ({ cls: (h.M[i][j] ? 'inf ' : 'zero ') + (i === reader && j === col ? 'sel' : '') }) }), op('='),
+              result('D', 'masked scores', h.Sm, { say: 'Masked score', cellx: (i, j) => ({ cls: j > i ? 'neg' : '' }) }));
+          } else if (step === 4) {
+            row.append(given('masked scores', h.Sm, { cellx: (i, j) => ({ cls: j > i ? 'neg' : '' }) }), op(el('span', null, 'softmax'), el('small', null, 'row by row'), el('span', { class: 'pp-arrow', 'aria-hidden': 'true', text: '→' })),
+              result('A', 'A', h.A, { say: 'Attention weight', cellx: heat(h.A) }));
+          } else {
+            const a = h.A[reader];
+            row.append(given('A', h.A, { cellx: heat(h.A) }), op('·'),
+              given(role('V'), h.V, { role: 'v', mat: { rowOn: -1 }, cellx: (i) => ({ style: a[i] > 0.004 ? { backgroundColor: 'color-mix(in srgb, var(--v) ' + Math.round(12 + a[i] * 55) + '%, transparent)' } : null, cls: a[i] > 0.004 ? '' : 'zero' }) }), op('='),
+              result('Z', 'Z', h.Z, { say: 'Output' }));
+          }
+          eq.append(row);
+        };
+      }
+      fill();
+      if (focusKey) { const b = body.querySelector('[data-pk="' + focusKey + '"]'); if (b) b.focus({ preventScroll: true }); }
+    }
+
+    function fill() {
+      const h = P.head(sheet.X, sheet.WQ, sheet.WK, sheet.WV);
+      fillEq(h);
+      const w = working(h);
+      work.className = 'pp-work' + (w.fig ? ' has-fig' : '');
+      clear(work).append(...[el('div', { class: 'pp-work-a' }, w.a), w.fig, w.xl].filter(Boolean));
+    }
+
+    // ------------------------------------------------ the sum behind a number
+    const calc = (label, ...kids) => el('p', { class: 'pp-calc' }, label ? el('span', { class: 'pp-calc-l', text: label }) : null, el('span', null, kids));
+    const T = (i) => el('span', { class: 'tok', text: toks[i] });
+    const products = (a, b, d) => a.map((x, k) => fac(x, d) + '·' + fac(b[k])).join(' + ');
+
+    function working(h) {
+      const i = reader, dk = h.dk, out = [];
+      let fig = null, xl = null;
+      const title = (...kids) => el('div', { class: 'pp-work-h' }, kids);
+      if (!targetShown()) {
+        out.push(title('Your turn'), el('p', { class: 'muted', text: 'Work out a number of this step on paper or in Excel, then press its cell to check it.' }));
+      } else if (step === 0) {
+        const p = proj, W = sheet['W' + p], x = sheet.X[i], r = h[p][i];
+        out.push(title('The ', NAMES[p], ' of ', T(i)),
+          el('p', null, 'Row of X for ', T(i), ' times W', sub(p), ': go along the row and down a column, multiply pair by pair, add up.'),
+          calc('1st number', products(x, [W[0][0], W[1][0]]) + ' = ', el('b', { text: num(r[0]) })),
+          calc('2nd number', products(x, [W[0][1], W[1][1]]) + ' = ', el('b', { text: num(r[1]) })));
+        fig = el('div', { class: 'pp-fig' }, plane([{ v: x, cls: 'x', label: 'x' }, { v: h.Q[i], cls: 'q', label: 'q', strong: p === 'Q' }, { v: h.K[i], cls: 'k', label: 'k', strong: p === 'K' }, { v: h.V[i], cls: 'v', label: 'v', strong: p === 'V' }],
+            { label: 'The vector of ' + toks[i] + ' and its query, key and value, drawn as arrows.' }),
+            el('p', { class: 'pp-cap' }, 'One token, three views of it. Each table turns and stretches the same ', el('b', { text: 'x' }), ' in its own way.'));
+      } else if (step === 1) {
+        const j = col;
+        out.push(title('Query of ', T(i), ' with key of ', T(j)),
+          el('p', null, 'Multiply number by number and add up.'),
+          calc(vecText(h.Q[i]) + ' · ' + vecText(h.K[j]), products(h.Q[i], h.K[j]) + ' = ', el('b', { text: num(h.S[i][j]) })));
+        fig = el('div', { class: 'pp-fig' }, plane([{ v: h.Q[i], cls: 'q', label: 'query', strong: true }].concat(h.K.map((k, n) => ({ v: k, cls: 'k', label: toks[n] + ' ' + num(h.S[i][n]), strong: n === j, dim: n !== j }))),
+            { label: 'The query of ' + toks[i] + ' and the three keys as arrows, each key with its score.' }),
+            el('p', { class: 'pp-cap' }, 'Blue: the query of ', T(i), '. Orange: the keys, each with its score. A key that points the same way as the query scores high; one at a right angle scores 0.'));
+      } else if (step === 2) {
+        const j = col;
+        out.push(title('Score of ', T(i), ' reading ', T(j)),
+          calc(null, num(h.S[i][j]) + ' ∕ √' + dk + ' = ' + num(h.S[i][j]) + ' ∕ ' + Math.sqrt(dk).toFixed(3) + ' = ', el('b', { text: num(h.Sc[i][j]) })),
+          el('p', { class: 'muted' }, 'With vectors of 2 numbers this changes little. With the 24 of the model on this page, or the 64 of GPT-2, it keeps the scores from growing with the length of the vectors.'));
+      } else if (step === 3) {
+        const j = col, later = j > i;
+        out.push(title(T(i), ' reading ', T(j)),
+          later ? el('p', null, T(j), ' comes after ', T(i), '. The mask adds −∞, so the score becomes −∞ whatever it was: ', T(i), ' cannot read ', T(j), '.')
+            : el('p', null, i === j ? 'A token may read itself.' : [T(j), ' comes before ', T(i), '.'], ' The mask adds 0, and the score stays ', el('b', { text: num(h.Sc[i][j]) }), '.'),
+          calc(null, num(h.Sc[i][j]) + ' + ' + fac(h.M[i][j]) + ' = ', el('b', { text: num(h.Sm[i][j]) })));
+      } else if (step === 4) {
+        const e = h.Sm[i].map((s) => (s === -Infinity ? 0 : Math.exp(s))), tot = e.reduce((a, b) => a + b, 0);
+        const tb = el('table', { class: 'pp-sm' }, el('thead', null, el('tr', null, el('th', { text: 'token' }), el('th', { text: 'score' }), el('th', null, 'e', el('sup', { text: 'score' })), el('th', { text: 'weight' }))));
+        const bodyRows = el('tbody');
+        h.Sm[i].forEach((s, j) => bodyRows.append(el('tr', { class: (j === col ? 'on ' : '') + (s === -Infinity ? 'off' : '') }, el('th', { scope: 'row' }, T(j)), el('td', { text: num(s) }), el('td', { text: num(e[j]) }),
+          el('td', null, el('b', { text: num(h.A[i][j], 3) })))));
+        bodyRows.append(el('tr', { class: 'tot' }, el('th', { scope: 'row', text: 'sum' }), el('td'), el('td', { text: num(tot) }), el('td', { text: num(h.A[i].reduce((a, b) => a + b, 0)) })));
+        tb.append(bodyRows);
+        const j = h.Sm[i][col] === -Infinity ? i : col;
+        out.push(title('The row of ', T(i)), tb,
+          calc('weight on ' + toks[j], num(e[j]) + ' ∕ ' + num(tot) + ' = ', el('b', { text: num(h.A[i][j], 3) })),
+          el('p', { class: 'muted' }, i === 0 ? 'The first token can read only itself, so its weight is 1 whatever its score.' : 'Worked with the scores before rounding, so your last digit can differ by one.'));
+      } else {
+        const a = h.A[i], av = [];
+        for (let j = 0; j <= i; j++) av.push(j);
+        const terms = av.map((j) => num(a[j], 3) + '·' + vecText(h.V[j])).join(' + ');
+        const line = (c) => av.map((j) => num(a[j], 3) + '·' + fac(h.V[j][c])).join(' + ');
+        out.push(title('The output for ', T(i)),
+          calc('z', terms),
+          calc('1st number', line(0) + ' = ', el('b', { text: num(h.Z[i][0]) })),
+          calc('2nd number', line(1) + ' = ', el('b', { text: num(h.Z[i][1]) })));
+        fig = el('div', { class: 'pp-fig' }, plane(h.V.map((v, j) => ({ v, cls: 'v', dot: true, dim: j > i, label: toks[j] + (j <= i ? ' ' + num(a[j]) : '') })).concat([{ v: h.Z[i], cls: 'z', dot: true, strong: true, label: 'z' }]),
+            { hull: av.map((j) => h.V[j]), label: 'The value vectors as points and the output z among them.' }),
+            el('p', { class: 'pp-cap' }, 'Green: the values, each with its weight. The dot marked z: the output. The weights are positive and add up to 1, so the output always lies ',
+              i === 0 ? 'on the only value it can read.' : i === 1 ? 'on the line between the two values it can read, nearest the heavier one.' : 'inside the triangle of the values, nearest the heaviest one.'));
+      }
+      // how to do this step in Excel
+      if (step === 0) xl = (excel('=MMULT(<i>X</i>, <i>W<sub>' + proj + '</sub></i>)', '=MMULT(<i>X</i>; <i>W<sub>' + proj + '</sub></i>)', 'Gives the whole table at once. In older versions, select the output cells first and finish with Ctrl+Shift+Enter.'));
+      else if (step === 1) xl = (excel('=SUMPRODUCT(<i>query</i>, <i>key</i>)', '=SUMMERPRODUKT(<i>query</i>; <i>key</i>)', ['One score. The whole table: ', el('code', { html: '=MMULT(<i>Q</i>, TRANSPOSE(<i>K</i>))' }), ', in Norwegian ', el('code', { html: '=MMULT(<i>Q</i>; TRANSPONER(<i>K</i>))' }), '.']));
+      else if (step === 2) xl = (excel('=<i>score</i>/SQRT(' + dk + ')', '=<i>score</i>/ROT(' + dk + ')'));
+      else if (step === 3) xl = (el('div', { class: 'pp-xl' }, el('div', { class: 'pp-xl-h', text: 'In Excel' }), el('p', { class: 'pp-xl-note', text: 'Nothing to work out. Leave the masked cells out of the next step and give them the weight 0.' })));
+      else if (step === 4) xl = (excel('=EXP(<i>score</i>)', '=EKSP(<i>score</i>)', ['One cell for each token the row may read. Then each weight is ', el('code', { html: '=<i>cell</i>/SUM(<i>those cells</i>)' }), ', in Norwegian ', el('code', { html: '=<i>cell</i>/SUMMER(<i>those cells</i>)' }), '.']));
+      else xl = (excel('=MMULT(<i>row of weights</i>, <i>V</i>)', '=MMULT(<i>row of weights</i>; <i>V</i>)', 'Gives both numbers of the output. The working above uses the weights before rounding; with weights rounded to two decimals, as an exam task gives them, the last digit can differ.'));
+      if (!targetShown()) fig = null;
+      return { a: out, fig, xl };
+    }
+
+    draw();
+    return null;
+  });
+})();
+
 /* ===== figs-rest.js ===== */
 /* ---------------------------------------------------------------------------
-   Sections 6 to 11: the MLP, the residual stream, the read-out and sampling,
+   Sections 7 to 12: the MLP, the residual stream, the read-out and sampling,
    story writing, training, attention masks, and the retrieval comparison.
 --------------------------------------------------------------------------- */
 (() => {
@@ -3508,6 +4734,215 @@ const App = (() => {
         'Nothing to read, so the model answers from its weights: Emil’s usual drink. Fluent, confident, and wrong whenever the truth is not the usual case.'),
       side('The question, with a retrieved fact put in front of it', [t('<s>'), ...doc.map((w) => t(w, 'doc')), ...q.map((w) => t(w))], '<s> Emil likes water . Emil orders',
         'Same model, same weights. The fact is now in the prompt, the lookup head finds it, and the answer follows the text.')));
+    return null;
+  });
+})();
+
+/* ===== figs-quiz.js ===== */
+/* ---------------------------------------------------------------------------
+   Section 13, exam practice: draws the tasks that quiz.js describes, takes the
+   answers, marks them and shows the working. One task at a time.
+--------------------------------------------------------------------------- */
+(() => {
+  'use strict';
+  const { el, sv, clear, $, figure } = App;
+  const Q = Quiz, { f, n, vt } = Quiz.fmt;
+
+  const KIND = {
+    num: ['Calculation', 'regneoppgave', 'Fill in the number. A comma or a full stop both work as the decimal sign.'],
+    single: ['One right answer', 'flervalg', 'Choose one.'],
+    multi: ['Several right answers', 'flersvar', 'Each right tick earns a point and each wrong tick takes one away, so tick only what you are sure of.'],
+    order: ['Put in order', 'rekkefølge', 'Move the steps until the first is at the top.'],
+    match: ['Pair up', 'kobling', 'Choose a description for each item.'],
+  };
+  const SECTION = { paper: 'Attention on paper', attention: 'Attention', machine: 'The machine in one picture', readout: 'From vector back to token', vectors: 'Tokens become vectors',
+    stream: 'The stream that carries everything', mlp: 'The MLP', training: 'Where the numbers come from', rag: 'Why putting text in the prompt works' };
+  const html = (s, tag = 'span', cls) => el(tag, { html: s, class: cls });
+  const pts = (x) => n(Math.round(x * 100) / 100);
+
+  // ------------------------------------------------ pieces a task is made of
+  function matrix(bk) {
+    const M = bk.mat, heat = bk.heat;
+    return el('div', { class: 'qz-mat scroll-x' }, App.mat(M.length, M[0].length, {
+      name: html(bk.name || ''), rows: bk.rows || null, cols: bk.cols || null, rowOn: -1, colOn: -1, wide: heat || M.flat().some((x) => !Number.isInteger(x)),
+      cell: (i, j) => {
+        const x = M[i][j];
+        if (!heat) return { text: n(x) };
+        if (x === 0) return { text: '0', cls: 'zero' };
+        return { text: f(x), style: x > 0 ? { backgroundColor: 'color-mix(in srgb, var(--ink) ' + Math.round(Math.min(1, x) * 82) + '%, transparent)', color: x > 0.52 ? 'var(--surface)' : null } : null };
+      },
+    }));
+  }
+  function bars(list) {
+    const max = Math.max(...list.map((x) => x[1]));
+    return el('div', { class: 'qz-bars', role: 'img', 'aria-label': 'Bar chart: ' + list.map(([w, p]) => w + ' ' + f(p)).join(', ') },
+      list.map(([w, p]) => el('div', { class: 'qz-bar' }, el('span', { class: 'tok', text: w }), el('span', { class: 'qz-bar-t' }, el('i', { style: { width: (p / max * 100).toFixed(1) + '%' } })), el('span', { class: 'num', text: f(p) }))));
+  }
+  /** One transformer block for one position, with the parts lettered instead of named. */
+  function blockDiagram() {
+    const s = sv('svg', { class: 'qz-block', viewBox: '0 0 400 330', width: 400, height: 330, role: 'img',
+      'aria-label': 'Diagram of one transformer block for one token. A vertical line carries the token’s vector upwards. Twice, a branch leaves the line, passes a box marked norm and then a larger box, and returns to the line at a plus sign. The lower large box, A, also receives arrows from the vectors of the tokens before. The upper large box, B, receives nothing else. C marks the vertical line where it runs past box A.' });
+    const line = (pts, cls) => sv('polyline', { class: cls || 'ln', points: pts.map((p) => p.join(',')).join(' ') });
+    const head = (x, y, dir) => sv('polygon', { class: 'ah', points: (dir === 'up' ? [[x, y], [x - 5, y + 9], [x + 5, y + 9]] : dir === 'left' ? [[x, y], [x + 9, y - 5], [x + 9, y + 5]] : [[x, y], [x - 9, y - 5], [x - 9, y + 5]]).map((p) => p.join(',')).join(' ') });
+    const box = (x, y, w, h, label, cls) => [sv('rect', { class: 'bx ' + (cls || ''), x, y, width: w, height: h, rx: 7 }), label ? sv('text', { class: cls === 'big' ? 'lt' : 'sm', x: x + w / 2, y: y + h / 2 + (cls === 'big' ? 6 : 4), 'text-anchor': 'middle' }, label) : null];
+    const plus = (x, y) => [sv('circle', { class: 'pl', cx: x, cy: y, r: 11 }), sv('text', { class: 'plt', x, y: y + 5, 'text-anchor': 'middle' }, '+')];
+    const X = 110, BX = 215, MX = BX + 45;
+    // the stream
+    s.append(line([[X, 314], [X, 22]], 'ln stream'), head(X, 12, 'up'), sv('text', { class: 'sm', x: X, y: 327, 'text-anchor': 'middle' }, 'one token’s vector'));
+    // lower branch: off the stream, norm, A, back to the stream at a plus
+    s.append(line([[X, 294], [MX, 294], [MX, 278]]), head(MX, 270, 'up'), ...box(BX + 15, 248, 60, 22, 'norm'), line([[MX, 248], [MX, 236]]), head(MX, 228, 'up'),
+      ...box(BX, 190, 90, 38, 'A', 'big'), line([[BX, 209], [X + 21, 209]]), head(X + 12, 209, 'left'), ...plus(X, 209));
+    // other positions feed A
+    s.append(line([[392, 202], [BX + 100, 202]], 'ln other'), head(BX + 91, 202, 'left'), line([[392, 216], [BX + 100, 216]], 'ln other'), head(BX + 91, 216, 'left'),
+      sv('text', { class: 'sm', x: 392, y: 178, 'text-anchor': 'end' }, 'vectors of the'), sv('text', { class: 'sm', x: 392, y: 192, 'text-anchor': 'end' }, 'tokens before'));
+    // upper branch: norm, B, back to the stream
+    s.append(line([[X, 150], [MX, 150], [MX, 134]]), head(MX, 126, 'up'), ...box(BX + 15, 104, 60, 22, 'norm'), line([[MX, 104], [MX, 92]]), head(MX, 84, 'up'),
+      ...box(BX, 46, 90, 38, 'B', 'big'), line([[BX, 65], [X + 21, 65]]), head(X + 12, 65, 'left'), ...plus(X, 65));
+    // C: the stream where it runs past A
+    s.append(line([[X - 8, 252], [X - 32, 252]], 'ln lead'), sv('text', { class: 'lt', x: X - 44, y: 258, 'text-anchor': 'middle' }, 'C'));
+    return el('div', { class: 'qz-fig' }, s);
+  }
+  function block(bk) {
+    if (typeof bk === 'string') return html(bk, 'p');
+    if (bk.vecs) return el('div', { class: 'qz-vecs' }, bk.vecs.map(([name, token, v]) => el('div', { class: 'qz-vec' }, html(name, 'span', 'qz-vn'), token ? el('span', { class: 'tok', text: token }) : null, el('span', { class: 'qz-vv', text: '= ' + vt(v) }))));
+    if (bk.mat) return matrix(bk);
+    if (bk.bars) return bars(bk.bars);
+    if (bk.block) return blockDiagram();
+    return null;
+  }
+
+  figure('fig-practice', (root) => {
+    const body = $('.fig-body', root);
+    let mode = 'mixed', tasks = [], at = 0, results = [], answer = null, checked = false;
+    const top = el('div', { class: 'qz-top' });
+    const card = el('div', { class: 'qz-card' });
+    body.append(top, card);
+
+    function newSet(m) {
+      if (m) mode = m;
+      const seed = Math.floor(Math.random() * 2147483000);
+      tasks = Q.plan(mode, Paper.rng(seed)).map((id, i) => Q.make(id, seed + 101 * (i + 1)));
+      at = 0; results = [];
+      open();
+    }
+    function open(focus) {
+      const t = tasks[at];
+      checked = false;
+      answer = !t ? null : t.kind === 'num' ? t.fields.map(() => '') : t.kind === 'single' ? null : t.kind === 'multi' ? [] : t.kind === 'order' ? t.shown.slice() : t.pairs.map(() => null);
+      draw(focus);
+    }
+    const ready = (t) => (t.kind === 'num' ? answer.every((x) => String(x).trim() !== '') : t.kind === 'single' ? answer != null : t.kind === 'match' ? answer.every((x) => x != null) : true);
+
+    function drawTop() {
+      clear(top);
+      const done = results.filter(Boolean).length, total = results.reduce((s, r) => s + (r ? r.score : 0), 0);
+      top.append(
+        el('div', { class: 'seg', role: 'group', 'aria-label': 'Which tasks' }, Object.keys(Q.MODES).map((m) => el('button', { type: 'button', 'aria-pressed': m === mode ? 'true' : 'false', data: { qk: 'mode-' + m }, text: Q.MODES[m].label,
+          onclick: () => { newSet(m); focusKey('mode-' + m); } }))),
+        el('div', { class: 'qz-prog', 'aria-live': 'polite' }, at < tasks.length ? 'Task ' + (at + 1) + ' of ' + tasks.length : 'Set finished', el('span', { class: 'qz-dots', 'aria-hidden': 'true' },
+          tasks.map((_, i) => el('i', { class: results[i] ? (results[i].score >= 0.999 ? 'full' : results[i].score > 0 ? 'half' : 'none') : i === at ? 'now' : '' }))),
+          el('span', { class: 'qz-pts', text: pts(total) + ' of ' + done + (done === 1 ? ' point' : ' points') })),
+        el('button', { type: 'button', class: 'btn small', text: 'New set', data: { qk: 'new' }, onclick: () => { newSet(); focusKey('new'); } }));
+    }
+    const focusKey = (k) => { const b = body.querySelector('[data-qk="' + k + '"]'); if (b) b.focus({ preventScroll: true }); };
+    const focusFirst = () => { const b = card.querySelector('.qz-ans input, .qz-ans select, .qz-ans button:not([disabled]), [data-qk="again"]'); if (b) b.focus({ preventScroll: true }); };
+
+    function draw(focus) {
+      drawTop();
+      clear(card);
+      if (at >= tasks.length) return summary();
+      const t = tasks[at], K = KIND[t.kind], res = results[at];
+      const checkBtn = el('button', { type: 'button', class: 'btn primary', text: 'Check the answer', data: { qk: 'check' }, disabled: !ready(t), onclick: check });
+      const refresh = () => { checkBtn.disabled = !ready(t); };
+      card.append(el('div', { class: 'qz-kind' }, el('b', { text: K[0] }), el('i', { lang: 'no', text: K[1] }), t.hard ? el('span', { class: 'qz-tag', text: 'meant to be hard' }) : null, t.figure ? el('span', { class: 'qz-tag', text: 'read the figure' }) : null,
+        el('span', { class: 'qz-topic', text: t.topic })));
+      card.append(el('div', { class: 'qz-q' }, t.q.map(block)));
+      if (!checked) card.append(el('p', { class: 'qz-how muted', text: K[2] }));
+
+      // ---- the answer
+      const ans = el('div', { class: 'qz-ans qz-' + t.kind });
+      if (t.kind === 'num') {
+        t.fields.forEach((fl, i) => {
+          const id = 'qz-in-' + i, ok = checked && res.ok[i];
+          const inp = el('input', { type: 'text', inputmode: 'decimal', autocomplete: 'off', id, class: 'qz-in' + (checked ? (ok ? ' ok' : ' no') : ''), value: answer[i], disabled: checked, data: { qk: 'in' + i } });
+          inp.addEventListener('input', () => { answer[i] = inp.value; refresh(); });
+          inp.addEventListener('keydown', (e) => { if (e.key === 'Enter' && ready(t)) check(); });
+          ans.append(el('div', { class: 'qz-field' }, el('label', { for: id, text: fl.label }), inp,
+            checked ? el('span', { class: 'qz-mark ' + (ok ? 'ok' : 'no') }, ok ? 'Right' : ['Not right. Answer: ', el('b', { text: fl.tol === 0 ? n(fl.ans) : f(fl.ans) })]) : null));
+        });
+      } else if (t.kind === 'single' || t.kind === 'multi') {
+        const type = t.kind === 'single' ? 'radio' : 'checkbox';
+        t.options.forEach((o, i) => {
+          const picked = t.kind === 'single' ? answer === i : answer.includes(i);
+          const inp = el('input', { type, name: 'qz-opt', id: 'qz-o' + i, checked: picked, disabled: checked, data: { qk: 'opt' + i } });
+          inp.addEventListener('change', () => { if (t.kind === 'single') answer = i; else if (inp.checked) answer.push(i); else answer = answer.filter((x) => x !== i); refresh(); });
+          const state = !checked ? '' : o.ok && picked ? ' ok' : !o.ok && picked ? ' no' : o.ok ? ' miss' : '';
+          ans.append(el('label', { class: 'qz-opt' + state, for: 'qz-o' + i }, inp, el('span', { class: 'qz-opt-t' }, html(o.t),
+            checked && state ? el('span', { class: 'qz-opt-n' }, state === ' ok' ? (t.kind === 'multi' ? 'Right, +1' : 'Right') : state === ' no' ? (t.kind === 'multi' ? 'Wrong, −1' : 'Not right') : (t.kind === 'multi' ? 'Right, but not ticked' : 'This is the right one')) : null,
+            checked && !o.ok && o.why ? el('span', { class: 'qz-opt-why' }, html(o.why)) : null)));
+        });
+      } else if (t.kind === 'order') {
+        const list = el('ol', { class: 'qz-order' });
+        answer.forEach((item, pos) => {
+          const move = (d) => () => { const a = answer.slice(); [a[pos], a[pos + d]] = [a[pos + d], a[pos]]; answer = a; draw('mv' + (pos + d) + (d < 0 ? 'u' : 'd')); };
+          const ok = checked && res.ok[pos];
+          list.append(el('li', { class: checked ? (ok ? 'ok' : 'no') : '' }, html(t.items[item], 'span', 'qz-order-t'),
+            checked ? el('span', { class: 'qz-mark ' + (ok ? 'ok' : 'no'), text: ok ? 'Right place' : 'Belongs at ' + (item + 1) }) :
+              el('span', { class: 'qz-move' },
+                el('button', { type: 'button', class: 'btn small', disabled: pos === 0, 'aria-label': 'Move step ' + (pos + 1) + ' up', data: { qk: 'mv' + pos + 'u' }, onclick: move(-1), text: '↑' }),
+                el('button', { type: 'button', class: 'btn small', disabled: pos === answer.length - 1, 'aria-label': 'Move step ' + (pos + 1) + ' down', data: { qk: 'mv' + pos + 'd' }, onclick: move(1), text: '↓' }))));
+        });
+        ans.append(list);
+      } else {
+        t.pairs.forEach((p, i) => {
+          const id = 'qz-m' + i, ok = checked && res.ok[i];
+          const sel = el('select', { id, class: 'sel qz-sel' + (checked ? (ok ? ' ok' : ' no') : ''), disabled: checked, data: { qk: 'sel' + i } }, el('option', { value: '', text: 'Choose…' }),
+            t.right.map((k) => el('option', { value: String(k), selected: answer[i] === k, html: t.pairs[k][1] })));
+          sel.addEventListener('change', () => { answer[i] = sel.value === '' ? null : Number(sel.value); refresh(); });
+          ans.append(el('div', { class: 'qz-pair' }, el('label', { for: id, html: p[0] }), sel, checked && !ok ? el('span', { class: 'qz-mark no' }, 'Belongs with: ', html(p[1], 'b')) : checked ? el('span', { class: 'qz-mark ok', text: 'Right' }) : null));
+        });
+      }
+      card.append(ans);
+
+      // ---- after marking: points, the working, where to read
+      if (checked) {
+        const sc = res.score, last = at === tasks.length - 1;
+        card.append(el('div', { class: 'qz-res ' + (sc >= 0.999 ? 'ok' : sc > 0 ? 'half' : 'no'), role: 'status' },
+          el('b', { text: sc >= 0.999 ? 'Right.' : sc > 0 ? 'Partly right.' : 'Not right.' }), ' ' + pts(sc) + ' of 1 point.',
+          t.kind === 'multi' ? ' ' + res.right + ' right ' + (res.right === 1 ? 'tick' : 'ticks') + ', ' + res.wrong + ' wrong, of ' + t.options.filter((o) => o.ok).length + ' to find.' : ''));
+        if (t.why.length) card.append(el('div', { class: 'qz-why' }, el('div', { class: 'qz-why-h', text: t.kind === 'num' ? 'How to work it out' : 'Why' }), t.why.map(block)));
+        card.append(el('div', { class: 'qz-next' },
+          el('button', { type: 'button', class: 'btn primary', data: { qk: 'next' }, text: last ? 'See the result' : 'Next task', onclick: () => { at++; open(); focusFirst(); } }),
+          el('a', { class: 'qz-read', href: '#' + t.sec, text: 'Read it again: ' + SECTION[t.sec] })));
+      } else {
+        card.append(el('div', { class: 'qz-next' }, checkBtn, el('button', { type: 'button', class: 'btn', data: { qk: 'skip' }, text: 'Skip', onclick: () => { results[at] = { score: 0, skipped: true }; at++; open(); focusFirst(); } })));
+      }
+      if (focus) focusKey(focus);
+    }
+
+    function check() {
+      const t = tasks[at];
+      if (!ready(t)) return;
+      results[at] = Q.grade(t, answer);
+      checked = true;
+      draw('next');
+    }
+
+    function summary() {
+      const total = results.reduce((s, r) => s + (r ? r.score : 0), 0);
+      const weak = [];
+      tasks.forEach((t, i) => { if (results[i] && results[i].score < 0.999 && !weak.includes(t.sec)) weak.push(t.sec); });
+      card.append(el('div', { class: 'qz-sum' },
+        el('div', { class: 'qz-sum-n' }, el('b', { text: pts(total) }), ' of ' + tasks.length + ' points'),
+        el('ol', { class: 'qz-sum-l' }, tasks.map((t, i) => el('li', { class: results[i].score >= 0.999 ? 'ok' : results[i].score > 0 ? 'half' : 'no' },
+          el('span', { class: 'qz-sum-k', text: KIND[t.kind][0] }), el('span', { text: t.topic }), el('span', { class: 'num', text: results[i].skipped ? 'skipped' : pts(results[i].score) })))),
+        weak.length ? el('p', null, 'Worth reading again: ', weak.map((s, i) => [i ? ', ' : '', el('a', { href: '#' + s, text: SECTION[s] })]), '.') : el('p', { text: 'Everything right. A new set has new numbers and other questions.' }),
+        el('div', { class: 'qz-next' }, el('button', { type: 'button', class: 'btn primary', data: { qk: 'again' }, text: 'New set', onclick: () => { newSet(); focusFirst(); } }))));
+    }
+
+    // a way for the tests (and the curious) to open one particular task
+    App.practice = { show(id, seed) { tasks = [Q.make(id, seed)]; at = 0; results = []; open(); }, state: () => ({ answer, checked, results, at, n: tasks.length }) };
+    newSet();
     return null;
   });
 })();

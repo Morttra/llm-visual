@@ -19,7 +19,7 @@
 <div class="note"><p><b>If you think in signals.</b> A dot product is a correlation. Each key is a template, and the score measures how much of that template is present in the query. Softmax is then a soft version of “pick the channel with the strongest response”.</p></div>
 
 <h3>The same thing inside the model</h3>
-<p>In the model, nobody hands a token its query or labels the keys. Each token makes all three vectors itself, out of its own current vector <i>x</i>, by multiplying <i>x</i> with three tables of learned numbers: <span class="rq">q = W<sub>Q</sub>·x</span>, <span class="rk">k = W<sub>K</sub>·x</span> and <span class="rv">v = W<sub>V</sub>·x</span>. What a query asks for, and what a key advertises, is whatever training found useful.</p>
+<p>In the model, nobody hands a token its query or labels the keys. Each token makes all three vectors itself, out of its own current vector <i>x</i>, by multiplying <i>x</i> with three tables of learned numbers: <span class="rq">q = x·W<sub>Q</sub></span>, <span class="rk">k = x·W<sub>K</sub></span> and <span class="rv">v = x·W<sub>V</sub></span>. What a query asks for, and what a key advertises, is whatever training found useful.</p>
 
 <figure class="fig" id="fig-head">
   <div class="fig-body"></div>
@@ -29,6 +29,7 @@
 <p>These steps are all there is to the formula you will find in every textbook:</p>
 <p class="formula" aria-label="Attention of Q, K and V equals softmax of Q times K transposed, divided by the square root of d k, times V">Attention(<span class="rq">Q</span>, <span class="rk">K</span>, <span class="rv">V</span>) = softmax( <span class="rq">Q</span>·<span class="rk">K</span><sup>T</sup> ∕ √d<sub>k</sub> ) · <span class="rv">V</span></p>
 <p><span class="rq">Q</span>·<span class="rk">K</span><sup>T</sup> is the table of every query's dot product with every key, computed in one go. Dividing by √d<sub>k</sub> is step 3, softmax is step 5, and the multiplication by <span class="rv">V</span> is the weighted mix of step 6. Here d<sub>k</sub> is the length of the query and key vectors, <span data-spec="dh"></span> in this model.</p>
+<p>The formula is written for whole tables of numbers, and an exam can ask you to work it with small ones. <a href="#paper">Section 6</a> does that: the same six steps with three tokens and two numbers per vector, every sum written out.</p>
 
 <details class="more">
   <summary>Why divide by √d<sub>k</sub>?</summary>
@@ -52,7 +53,7 @@
 </figure>
 
 <h3>Several heads, each with its own question</h3>
-<p>One lookup can ask only one question. So a layer runs several of them side by side, each with its own W<sub>Q</sub>, W<sub>K</sub> and W<sub>V</sub>. They are called <strong>heads</strong>, and their results are all added into the stream. This model has <span data-spec="hpl"></span> heads in each layer; the smallest GPT-2 has twelve.</p>
+<p>One lookup can ask only one question. So a layer runs several of them side by side, each with its own W<sub>Q</sub>, W<sub>K</sub> and W<sub>V</sub>. They are called <strong>heads</strong>, and their results are all added into the stream. Textbooks say the results are joined end to end and then projected; <a href="#paper">section 6</a> shows that this is the same thing. This model has <span data-spec="hpl"></span> heads in each layer; the smallest GPT-2 has twelve.</p>
 <p>Nobody gave the heads their jobs. These are the jobs training settled on in this model:</p>
 <div id="head-jobs" class="jobs"></div>
 

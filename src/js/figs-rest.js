@@ -1,5 +1,5 @@
 /* ---------------------------------------------------------------------------
-   Sections 6 to 11: the MLP, the residual stream, the read-out and sampling,
+   Sections 7 to 12: the MLP, the residual stream, the read-out and sampling,
    story writing, training, attention masks, and the retrieval comparison.
 --------------------------------------------------------------------------- */
 (() => {

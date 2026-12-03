@@ -143,7 +143,7 @@ console.log('\nSection 5: the test bench');
   t = tally(off(key(HISTORY))); claim('... head 2.1 off: lookups unaffected', t.right > 0.99, 'right ' + pc(t.right));
 }
 
-console.log('\nFigure 8 and section 6');
+console.log('\nFigure 8 and section 7');
 {
   const r = run(MAIN);
   claim('lookup head from "orders": most weight on "milk"', r.att(LOOKUP[0], LOOKUP[1], 10, 3) > 0.7, pc(r.att(LOOKUP[0], LOOKUP[1], 10, 3)));
@@ -172,7 +172,7 @@ console.log('\nExample prompts in the menu');
   claim('all example prompts are valid stories', true);
 }
 
-console.log('\nSection 9: training (the model saved along the way)');
+console.log('\nSection 10: training (the model saved along the way)');
 {
   const at = (step) => pack.checkpoints.findIndex((c) => c.step === step);
   const cks = pack.checkpoints;
@@ -191,7 +191,7 @@ console.log('\nSection 9: training (the model saved along the way)');
   claim('the loss moves by only a few hundredths between step 1,500 and step 6,000', between(cks[at(1500)].ce - cks[at(6000)].ce, 0.02, 0.06), (cks[at(1500)].ce - cks[at(6000)].ce).toFixed(3));
 }
 
-console.log('\nSection 11: with and without the text');
+console.log('\nSection 12: with and without the text');
 {
   const a = run('<s> Emil orders'), b = run('<s> Emil likes water . Emil orders');
   claim('"Emil orders" alone: his usual drink, cocoa, about 80%', a.top === 'cocoa' && between(a.P('cocoa'), 0.72, 0.88), pc(a.P('cocoa')));

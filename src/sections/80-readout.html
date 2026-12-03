@@ -1,4 +1,4 @@
-<h2 id="readout"><span class="sec-n">8</span>From vector back to token</h2>
+<h2 id="readout"><span class="sec-n">9</span>From vector back to token</h2>
 <p>After the last layer, every column holds a vector of <span data-spec="d"></span> numbers. To turn the last one into a prediction, the model compares it with one learned vector for each token of the vocabulary. The comparison is a dot product once more, and it gives one score per token. These scores are called <strong>logits</strong>.</p>
 <p>Softmax, the function that turned attention scores into weights, now turns the logits into probabilities. Then one token is drawn at random according to those probabilities and added to the prompt.</p>
 

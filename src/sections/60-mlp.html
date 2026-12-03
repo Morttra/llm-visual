@@ -1,4 +1,4 @@
-<h2 id="mlp"><span class="sec-n">6</span>The MLP: working alone</h2>
+<h2 id="mlp"><span class="sec-n">7</span>The MLP: working alone</h2>
 <p>Attention moves information between columns, but it can only pass along and mix what is already there. To make something new out of what a token has gathered, each layer follows attention with a small, ordinary neural network: the <strong>MLP</strong> (multi-layer perceptron, also called the feed-forward layer).</p>
 <p>It does three things to the token's vector. It multiplies it up to <span data-spec="dmlp"></span> numbers. It passes each of those through a simple curve that lets positive numbers through and flattens negative ones. And it multiplies the result back down to <span data-spec="d"></span> numbers, which are added to the stream. Each of the <span data-spec="dmlp"></span> numbers in the middle is called a <strong>neuron</strong>, and a neuron is “on” when its number is clearly positive.</p>
 

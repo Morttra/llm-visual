@@ -1,4 +1,4 @@
-<h2 id="training"><span class="sec-n">9</span>Where the numbers come from</h2>
+<h2 id="training"><span class="sec-n">10</span>Where the numbers come from</h2>
 <p>Everything so far relied on tables of learned numbers: the embeddings, the W<sub>Q</sub>, W<sub>K</sub>, W<sub>V</sub> and W<sub>O</sub> of every head, the MLPs. This model has <span data-spec="params"></span> of them. They are its <strong>weights</strong>, also called parameters. Nobody set them by hand. They start out random, and the model's answers start out as noise.</p>
 <p>Training repeats one small step. Show the model a story. At every position, look at the probability it gave to the token that really came next. The lower that probability, the larger the error: the <strong>loss</strong> is −log of that probability, averaged over all positions. Then work out, for every weight, whether a small change up or down would have made the loss smaller. That bookkeeping is called <strong>backpropagation</strong>. Finally, move every weight a small step in its helpful direction (<strong>gradient descent</strong>), and repeat with new stories.</p>
 

@@ -1,0 +1,43 @@
+<h2 id="paper"><span class="sec-n">6</span>Attention on paper</h2>
+<p>Section 5 showed a head at work inside the model, where every vector has <span data-spec="dh"></span> numbers. Nobody multiplies those by hand. A written exam can ask for the same steps with two or three numbers per vector, worked on paper or in a spreadsheet. This section is one head again, small enough to check every number, in the order and the notation of the textbooks.</p>
+<p>On a first read you can skip to <a href="#mlp">the MLP</a> and come back when the story is clear.</p>
+
+<h3>Tables instead of single vectors</h3>
+<p>Figure 8 followed one reader. The textbook form does all readers at once, and for that it stacks the vectors into tables. Every token is a <strong>row</strong>: X has one row for each token, and so have <span class="rq">Q</span>, <span class="rk">K</span> and <span class="rv">V</span>. Multiplying X by a learned table W gives every token its new vector in one go.</p>
+
+<figure class="fig" id="fig-paper">
+  <div class="fig-body"></div>
+  <figcaption><b>Worksheet.</b> One attention head with three tokens and two numbers per vector. The numbers are made up; the steps are those of the real head in Figure 8. Press a step, then press any result to see the sum behind it. Change the numbers in step 1, or cover the results and work them out yourself first.</figcaption>
+</figure>
+
+<h3>The whole head in one line</h3>
+<p>Put the six steps side by side and you have the formula of section 5, now with the mask written in:</p>
+<p class="formula" aria-label="Z equals softmax of Q times K transposed, divided by the square root of d k, plus M, all of that times V">Z = softmax( <span class="rq">Q</span>·<span class="rk">K</span><sup>T</sup> ∕ √d<sub>k</sub> + M ) · <span class="rv">V</span></p>
+<p>An exam can also ask how large each table is. N is the number of tokens, d the length of a token's vector in the stream, d<sub>k</sub> the length of a query or key, and d<sub>v</sub> the length of a value. In practice d<sub>v</sub> equals d<sub>k</sub>.</p>
+<table class="shapes">
+  <thead><tr><th>Table</th><th class="n">Size</th><th class="n">Worksheet</th><th class="n">This model</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">X<span class="what">each token's vector in the stream, one row per token</span></th><td class="n">N × d</td><td class="n">3 × 2</td><td class="n">N × <span data-spec="d"></span></td></tr>
+    <tr><th scope="row">W<sub>Q</sub>, W<sub>K</sub><span class="what">learned numbers of this head</span></th><td class="n">d × d<sub>k</sub></td><td class="n">2 × 2</td><td class="n"><span data-spec="d"></span> × <span data-spec="dh"></span></td></tr>
+    <tr><th scope="row">W<sub>V</sub><span class="what">learned numbers of this head</span></th><td class="n">d × d<sub>v</sub></td><td class="n">2 × 2</td><td class="n"><span data-spec="d"></span> × <span data-spec="dh"></span></td></tr>
+    <tr><th scope="row">Q, K<span class="what">every token's query and key</span></th><td class="n">N × d<sub>k</sub></td><td class="n">3 × 2</td><td class="n">N × <span data-spec="dh"></span></td></tr>
+    <tr><th scope="row">V<span class="what">every token's value</span></th><td class="n">N × d<sub>v</sub></td><td class="n">3 × 2</td><td class="n">N × <span data-spec="dh"></span></td></tr>
+    <tr><th scope="row">Q·K<sup>T</sup>, M, A<span class="what">one row per token that reads, one column per token that is read</span></th><td class="n">N × N</td><td class="n">3 × 3</td><td class="n">N × N</td></tr>
+    <tr><th scope="row">Z<span class="what">the head's output, one row per token</span></th><td class="n">N × d<sub>v</sub></td><td class="n">3 × 2</td><td class="n">N × <span data-spec="dh"></span></td></tr>
+  </tbody>
+</table>
+
+<h3>Several heads: join, project, add</h3>
+<p>Every head makes its own Z. For each token, the outputs of all the heads are then laid end to end into one longer vector. This is <strong>concatenation</strong>, in Norwegian <i lang="no">sammenkobling</i>. In the model on this page it gives <span data-spec="hpl"></span> × <span data-spec="dh"></span> = <span data-spec="d"></span> numbers. The long vector is multiplied by one more learned table, W<sub>O</sub>, and the result is added to the token's vector in the stream.</p>
+<p>Section 5 said that every head adds its own result to the stream. That is the same computation seen from the other side. Multiplying the joined vector by W<sub>O</sub> gives exactly the sum of each head's part multiplied by its own rows of W<sub>O</sub>:</p>
+<p class="formula small" aria-label="The vector z 1 joined with z 2, times W O, equals z 1 times the upper rows of W O plus z 2 times the lower rows of W O">[ z<sup>1</sup>  z<sup>2</sup> ] · W<sub>O</sub> = z<sup>1</sup> · W<sub>O</sub><sup>upper rows</sup> + z<sup>2</sup> · W<sub>O</sub><sup>lower rows</sup></p>
+
+<h3>Six things that are easy to get wrong</h3>
+<ul>
+  <li><strong>Softmax appears twice in a transformer.</strong> Inside attention it runs across the tokens of one row and gives attention weights. At the very end of the model it runs across the vocabulary and gives the probabilities of the next token. It is never applied to the value vectors.</li>
+  <li><strong>The mask takes the future away.</strong> It never makes anything available.</li>
+  <li><strong>Attention weights are not learned numbers.</strong> The W tables are learned. The weights are worked out from them and from the text, new for every prompt.</li>
+  <li><strong>Rows add up to 1, columns need not.</strong> A row is one token reading. A column is one token being read, by as many readers as find it useful.</li>
+  <li><strong>What gets mixed is the values.</strong> Queries and keys only decide the weights.</li>
+  <li><strong>d<sub>k</sub> is the length of a query or key vector,</strong> not the number of tokens.</li>
+</ul>
