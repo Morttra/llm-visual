@@ -1,5 +1,5 @@
-<h2 id="check"><span class="sec-n">14</span>Check yourself</h2>
-<p>Section 13 tests what can be marked by machine. These questions are for explaining in your own words. Answer each one out loud or on paper before you open it. The answers are short on purpose: this is roughly what a written answer needs to contain.</p>
+<h2 id="check"><span class="sec-n">16</span>Check yourself</h2>
+<p>Section 15 tests what can be marked by machine. These questions are for explaining in your own words. Answer each one out loud or on paper before you open it. The answers are short on purpose: this is roughly what a written answer needs to contain.</p>
 
 <div class="qa">
 <details class="more"><summary>In one sentence: what does a language model compute?</summary><div class="more-body">
@@ -44,3 +44,9 @@
 <details class="more"><summary>What is retrieval-augmented generation, why does it help, and how can it still fail?</summary><div class="more-body">
 <p>Before the model answers, a search step retrieves passages related to the question from a document collection, and they are placed in the prompt. The model's attention can then copy the answer from the text instead of relying on its weights. It helps with private, recent or precise information. It fails if retrieval returns the wrong passages, if the relevant text does not fit the context window, or if the model does not use what it was given.</p></div></details>
 </div>
+
+<details class="more"><summary>What is the difference between BERT and a GPT-style model?</summary><div class="more-body">
+<p>Both are stacks of the same transformer blocks. A GPT-style model is a decoder: its attention has a causal mask, so a token reads only what comes before it, and it is trained to predict the next token. It can therefore write text. BERT is an encoder: it has no mask, every token reads the whole text, and it is trained to restore tokens that were hidden (15% are chosen; of those, 80% become [MASK], 10% a random token, 10% stay). It cannot write from left to right. It is used for the vectors it produces, for example the vector of [CLS] for classifying a text.</p></div></details>
+
+<details class="more"><summary>What do an n-gram model, tf-idf and word2vec each do with a text, and what is each one's weakness?</summary><div class="more-body">
+<p>An n-gram model counts which token follows which short run of tokens and predicts the next token from those counts. It forgets everything further back than n − 1 tokens, and most n-grams are never seen. tf-idf counts terms per document and weights them, tf × idf, so that a term matters when it is frequent in the document and rare in the collection. It is used to rank documents against a query with the cosine. It matches words, not meanings, and ignores word order. word2vec learns a short dense vector for every word by telling real neighbours from random words (skip-gram with negative sampling). Similar words get similar vectors, but each word has only one vector, whatever the sentence.</p></div></details>

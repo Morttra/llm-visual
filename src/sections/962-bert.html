@@ -1,0 +1,32 @@
+<h2 id="bert"><span class="sec-n">13</span>BERT: a transformer that reads both ways</h2>
+<p>Everything so far has been about a <strong>decoder</strong>: a model that reads only what comes before a token and predicts the next one. BERT (Devlin and colleagues, 2019) is built from the same blocks. It differs in two places, and the two belong together.</p>
+<ul>
+  <li><strong>No causal mask.</strong> In the formula of <a href="#paper">section 6</a>, the mask M is simply left out. Every token reads every token, to its left and to its right. A stack of such blocks is called an <strong>encoder</strong>, and its attention is called bidirectional.</li>
+  <li><strong>Another training task.</strong> A model that sees the whole text cannot be trained to predict the next token, because it would only have to look at it. Some tokens are hidden instead, and the model has to restore them from what is left. This is <strong>masked language modelling</strong>.</li>
+</ul>
+
+<h3>How the training examples are made</h3>
+<p>15% of the tokens of a text are chosen. Of the chosen ones, 80% are replaced by a special token, [MASK], 10% are replaced by a random token, and 10% are left as they are. The model is scored on the chosen positions only, with the loss of <a href="#training">section 10</a>: minus the logarithm of the probability it gives to the original token. The random and the unchanged tokens are there so that the model cannot rely on seeing [MASK]. When it is put to use, nothing is masked.</p>
+
+<figure class="fig" id="fig-bert">
+  <div class="fig-body"></div>
+  <figcaption><b>Model.</b> A BERT of the same size as the decoder of this page (<span data-spec="bparams"></span> weights), trained on the same toy language with the recipe above. Press a token to hide it, or try the examples. Beside it, the decoder is asked for the same token and given only the text before it.</figcaption>
+</figure>
+
+<h3>What BERT is for</h3>
+<p>BERT does not write. A model that needs to see both sides of a gap cannot produce a text from left to right. It is used to <strong>turn text into vectors</strong>. The final vector of each token depends on the whole sentence around it, so the same word gets different vectors in different sentences. These contextual embeddings are what later steps build on: classifying a text, finding names in it, comparing two passages.</p>
+<p>For a verdict about a whole text, a special token, [CLS], is placed first. After the last layer, its vector is given to a small classifier, and the whole model is trained a little further on labelled examples. That is <strong>fine-tuning</strong>. Two texts in one input are separated by a second special token, [SEP]. The original BERT was also trained to say whether two sentences followed each other in the source, called next sentence prediction; later models of the family dropped it. The original base model has 12 layers, vectors of 768 numbers, 12 heads per layer and about 110 million weights, and reads at most 512 tokens.</p>
+
+<div class="scroll-x">
+<table class="tbl">
+  <thead><tr><th></th><th>Decoder, as in GPT</th><th>Encoder, as in BERT</th></tr></thead>
+  <tbody>
+    <tr><th>A token can read</th><td>itself and what comes before</td><td>the whole text</td></tr>
+    <tr><th>Mask in attention</th><td>causal: the future is −∞</td><td>none</td></tr>
+    <tr><th>Trained to</th><td>predict the next token</td><td>restore hidden tokens</td></tr>
+    <tr><th>Scored on</th><td>every position</td><td>the chosen 15%</td></tr>
+    <tr><th>Used for</th><td>writing text, token by token</td><td>vectors for tokens and texts; classifying, searching, tagging</td></tr>
+    <tr><th>Can it write a text?</th><td>yes</td><td>no</td></tr>
+  </tbody>
+</table>
+</div>

@@ -106,7 +106,7 @@ tr.last > .pm-c.c1 { background-image: linear-gradient(var(--br), var(--br)); ba
 .pp-xl code i { font-family: var(--font); font-style: italic; }
 .pp-xl-note { margin: 8px 0 0 !important; color: var(--ink-2); line-height: 1.6; }
 
-/* tables in the running text of sections 6 and 13 */
+/* tables in the running text of sections 6 and 15 */
 .shapes { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: var(--fs-1); }
 .shapes th, .shapes td { padding: 8px 14px 8px 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
 .shapes th:last-child, .shapes td:last-child { padding-right: 0; }

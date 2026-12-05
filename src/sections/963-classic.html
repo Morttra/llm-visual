@@ -1,0 +1,53 @@
+<h2 id="classic"><span class="sec-n">14</span>Before the transformer</h2>
+<p>Three older methods belong to the same story, and a course on language models usually examines them too. None of them is a part of the transformer. Each is the simple answer to a question that the transformer answers in a richer way, and each is small enough to work by hand.</p>
+<ul>
+  <li><strong>An n-gram model</strong> predicts the next token by counting. It does the job of <a href="#job">section 1</a> with a table instead of a network.</li>
+  <li><strong>tf-idf</strong> turns a text into a vector, also by counting. It is the classic way to find the passage that <a href="#rag">section 12</a> puts into the prompt.</li>
+  <li><strong>word2vec</strong> learns a vector for every word by guessing instead of counting. Its vectors are the ancestors of the token vectors of <a href="#vectors">section 3</a>, and skip-gram is the method it learns them by.</li>
+</ul>
+<p>The formulas are those of the textbook by Jurafsky and Martin. Where courses differ, the worksheet lets you switch, so check which version your own lecture notes use.</p>
+
+<h3 id="ngram">n-grams: the next token from a table of counts</h3>
+<p>Read a pile of text, and for every token count what came right after it. To predict, look up the row of the token you are at. That is a bigram model. A trigram model looks two tokens back, an n-gram model n − 1.</p>
+
+<figure class="fig" id="fig-ngram">
+  <div class="fig-body"></div>
+  <figcaption><b>Worksheet.</b> A bigram model from a few sentences. Press a step, then press any number to see where it comes from. Change the sentences, or the one that is scored. The second example is the three sentences of the textbook.</figcaption>
+</figure>
+
+<p>Two things limit the method, and both explain why language models became neural networks. The first is that the table has to be filled. With a vocabulary of V tokens there are V × V possible bigrams and V × V × V trigrams, and most of them never occur in any amount of text. Smoothing patches the zeros but cannot know that “orders cocoa” is likely because “orders milk” was seen: to a table, milk and cocoa are unrelated columns. The second is the short memory. In this page's toy language, the right word after <span class="tok">Kari</span> <span class="tok">orders</span> depends on a sentence that may lie twenty tokens back. No table of bigrams can reach it. <a href="#attention">Attention</a> can.</p>
+
+<h3 id="tfidf">tf-idf: a text as a list of weighted counts</h3>
+<p>A search has to compare a query with many documents. tf-idf gives each of them a vector with one number per term in the vocabulary. The number is large when the term is frequent in this document (tf) and rare in the collection as a whole (idf).</p>
+
+<figure class="fig" id="fig-tfidf">
+  <div class="fig-body"></div>
+  <figcaption><b>Worksheet.</b> Four short documents and a query. Press a step, then press any number. Edit the documents or the query, and switch between the two usual definitions of tf. The second example is the one worked in the textbook.</figcaption>
+</figure>
+
+<p>These vectors are as long as the vocabulary and almost all zeros, which is why they are called sparse. They match words, not meanings: a query for “cocoa” finds nothing in a document that only says “hot chocolate”. BM25, the usual formula for keyword search today, is tf-idf with two corrections, one for repeated terms and one for long documents. Search by meaning needs vectors of another kind, and those are next.</p>
+
+<h3 id="skipgram">Skip-gram: learning vectors by guessing neighbours</h3>
+<p>word2vec (Mikolov and colleagues, 2013) gives every word a short vector of perhaps 100 to 300 numbers, learned from plain text. It comes with two training tasks. <strong>Skip-gram</strong> takes a word and learns to tell its real neighbours from random words. <strong>CBOW</strong>, the continuous bag of words, goes the other way and guesses a word from its neighbours. The textbook teaches skip-gram with negative sampling, and so does this worksheet.</p>
+
+<figure class="fig" id="fig-skipgram">
+  <div class="fig-body"></div>
+  <figcaption><b>Worksheet.</b> One training example of skip-gram with negative sampling. Each word has two vectors of two numbers, made up for the occasion. Choose a target and a window, then follow the example through to one step of learning.</figcaption>
+</figure>
+
+<p>The score is the same dot product you met in <a href="#attention">attention</a>, where a query met a key. Here a target meets a context word, and a sigmoid takes the place of the softmax because the question is yes or no. Once training is over, the yes-or-no model is thrown away. What is kept is the table of vectors.</p>
+
+<h3 id="word2vec">word2vec: what comes out</h3>
+<p>One example moves a few vectors a little. Many thousands of examples sort the whole vocabulary. The model below is skip-gram exactly as in the worksheet, with a window of one word to each side, run on sentences of the toy language.</p>
+
+<figure class="fig" id="fig-w2v">
+  <div class="fig-body"></div>
+  <figcaption><b>Model.</b> A word2vec with two numbers per word, trained in your browser. Press “Train” and watch. Press a word to see which words have ended up nearest to it.</figcaption>
+</figure>
+
+<p>Three properties of these vectors are worth knowing.</p>
+<ul>
+  <li><strong>They are dense and short.</strong> A tf-idf vector has one number for every term of the vocabulary. A word2vec vector has a few hundred numbers, none of them zero, and no single number means anything on its own.</li>
+  <li><strong>Similar words get similar vectors,</strong> because they keep the same company. Similarity is measured with the cosine, as in <a href="#vectors">section 3</a>. Differences between vectors can carry meaning too: the vector of <i>king</i> minus <i>man</i> plus <i>woman</i> lands near <i>queen</i>.</li>
+  <li><strong>They are static.</strong> A word has one vector, whatever sentence it stands in. “Bank” by a river and “bank” that failed share it. In a transformer the same token vector is only the starting point, and every layer rewrites it with what attention reads from the rest of the sentence. Those are called contextual embeddings.</li>
+</ul>

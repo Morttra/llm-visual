@@ -81,13 +81,26 @@ const REF = {
   loss: (d) => [-Math.log(d.p)],
   cosine: (d) => [(d.a[0] * d.c[0] + d.a[1] * d.c[1]) / (Math.hypot(...d.a) * Math.hypot(...d.c))],
   resid: (d) => [d.x[0] + d.a[0] + d.m[0], d.x[1] + d.a[1] + d.m[1]],
+  // older methods and BERT
+  ng_prob: (d) => [d.c / d.C],
+  ng_sent: (d) => { let p = 1; for (const x of d.ps) p *= x; return [p]; },
+  ng_pp: (d) => [Math.exp(-Math.log(d.p) / d.N)],
+  ng_laplace: (d) => [(d.c + 1) / (d.C + d.V)],
+  tf_idf: (d) => [(d.raw ? d.count : 1 + Math.log(d.count) / Math.LN10) * (Math.log(d.N / d.df) / Math.LN10)],
+  tf_cos: (d) => { let dp = 0, a = 0, c = 0; for (let i = 0; i < 3; i++) { dp += d.a[i] * d.c[i]; a += d.a[i] ** 2; c += d.c[i] ** 2; } return [dp / Math.sqrt(a * c)]; },
+  sg_pairs: (d) => { let k = 0; for (let t = 0; t < d.m; t++) for (let c = 0; c < d.m; c++) if (c !== t && Math.abs(c - t) <= d.L) k++; return [k]; },
+  sg_sigmoid: (d) => [1 / (1 + Math.exp(-(d.w[0] * d.c[0] + d.w[1] * d.c[1])))],
+  sg_loss: (d) => [Math.log(1 + Math.exp(-d.a)) + Math.log(1 + Math.exp(d.b))],
+  w2v_analogy: (d) => [d.king[0] - d.man[0] + d.woman[0], d.king[1] - d.man[1] + d.woman[1]],
+  bert_count: (d) => [d.n0 * 15 / 100, d.n0 * 12 / 100, d.n0 * 15 / 1000],
+  bert_loss: (d) => [-(Math.log(d.ps[0]) + Math.log(d.ps[1]) + Math.log(d.ps[2])) / 3],
 };
 const texts = (t) => JSON.stringify([t.q, t.why, t.options || '', t.items || '', t.pairs || '', t.fields || '']);
 const balanced = (s) => ['b', 'i', 'sub', 'sup', 'code'].every((tag) => (s.match(new RegExp('<' + tag + '>', 'g')) || []).length === (s.match(new RegExp('</' + tag + '>', 'g')) || []).length);
-const asTyped = (x, comma) => { const s = (Math.round(x * 100) / 100).toFixed(2); return comma ? s.replace('.', ',') : s; };
+const asTyped = (x, comma, dec = 2) => { const s = x.toFixed(dec); return comma ? s.replace('.', ',') : s; };
 const ids = Object.keys(Q.T);
 ok('every task belongs to exactly one group', ids.every((id) => Object.values(Q.BANK).filter((g) => g.includes(id)).length === 1) && Object.values(Q.BANK).flat().length === ids.length);
-ok('every calculation has a reference answer', Q.BANK.num.every((id) => REF[id]));
+ok('every calculation has a reference answer', Q.BANK.num.concat(Q.BANK.more_num).every((id) => REF[id]));
 for (const id of ids) {
   let bad = [];
   for (let seed = 1; seed <= 300; seed++) {
@@ -101,8 +114,9 @@ for (const id of ids) {
       const ref = REF[id](t.data);
       if (ref.length !== t.fields.length || ref.some((x, i) => !near(x, t.fields[i].ans, 1e-9))) say('answer ' + t.fields.map((f) => f.ans) + ' but reference ' + ref);
       if (t.fields.some((f) => !Number.isFinite(f.ans))) say('answer is not a number');
-      if (Q.grade(t, t.fields.map((f) => asTyped(f.ans, false))).score !== 1) say('rounded answer not accepted');
-      if (Q.grade(t, t.fields.map((f) => asTyped(f.ans, true))).score !== 1) say('answer with a decimal comma not accepted');
+      if (Q.grade(t, t.fields.map((f) => asTyped(f.ans, false, f.dec))).score !== 1) say('rounded answer not accepted');
+      if (Q.grade(t, t.fields.map((f) => asTyped(f.ans, true, f.dec))).score !== 1) say('answer with a decimal comma not accepted');
+      if (t.fields.some((f) => Q.shown(f) === '' || /NaN/.test(Q.shown(f)))) say('answer cannot be written out');
       if (Q.grade(t, t.fields.map((f) => String(f.ans + 0.5))).score !== 0) say('wrong answer accepted');
       if (Q.grade(t, t.fields.map(() => '')).score !== 0) say('empty answer accepted');
     } else if (t.kind === 'single') {
@@ -141,6 +155,11 @@ for (const id of ids) {
       if (faulty.join() !== want.join()) say('faulty rows ' + faulty + ', task says ' + want);
       if (id === 'f_fault' && t.options.findIndex((o) => o.ok) !== (t.data.bad < 0 ? 3 : t.data.bad)) say('right option does not match the faulty row');
     }
+    if (id === 'c_pattern') {
+      const above = t.data.mats.map((A) => A.some((row, i) => row.some((x, j) => j > i && x > 0)));
+      const sums = t.data.mats.every((A) => A.every((row) => near(row.reduce((a, b) => a + b, 0), 1, 1e-9) && row.every((x) => x >= 0)));
+      if (!sums || above.filter(Boolean).length !== 1 || t.options.findIndex((o) => o.ok) !== above.indexOf(true)) say('exactly one matrix may read ahead, and it must be the right option');
+    }
     if (id === 'topk' || id === 'topp') { if (t.q[1].bars.reduce((s, x) => s + x[1], 0).toFixed(6) !== '1.000000') say('bars do not add up to 1'); }
     if (id === 'wsum' && !near(t.data.w.reduce((a, b) => a + b, 0), 1, 1e-12)) say('weights do not add up to 1');
   }
@@ -153,7 +172,9 @@ for (const mode of Object.keys(Q.MODES)) {
     const p = Q.plan(mode, P.rng(s)), want = Q.MODES[mode].take.reduce((a, x) => a + x[1], 0);
     if (p.length !== want || new Set(p).size !== p.length) bad++;
     for (const [kind, k] of Q.MODES[mode].take) if (p.filter((id) => Q.BANK[kind].includes(id)).length !== k) bad++;
-    if (mode !== 'concept' && !['wsum', 'softmax', 'mask'].every((id) => p.includes(id))) bad++;
+    if ((mode === 'mixed' || mode === 'calc') && !['wsum', 'softmax', 'mask'].every((id) => p.includes(id))) bad++;
+    if (mode === 'more' && p.some((id) => !Q.BANK.more_num.includes(id) && !Q.BANK.more_con.includes(id))) bad++;
+    if (mode !== 'more' && p.some((id) => Q.BANK.more_num.includes(id) || Q.BANK.more_con.includes(id))) bad++;
   }
   ok('sets of kind "' + mode + '" have the right make-up', bad === 0);
 }

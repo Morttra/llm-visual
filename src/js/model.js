@@ -130,14 +130,15 @@ const TModel = (() => {
         const scores = [], att = [], z = [], hout = [];
         for (let i = 0; i < T; i++) {
           const s = new Float64Array(T).fill(-Infinity);      // future positions stay masked
-          for (let j = 0; j <= i; j++) {
+          const last = m.cfg.causal === false ? T - 1 : i;    // an encoder (BERT) has no causal mask: every token reads every token
+          for (let j = 0; j <= last; j++) {
             let dot = 0;
             for (let c = 0; c < dh; c++) dot += q[i][c] * k[j][c];
             s[j] = dot * scale;
           }
           const a = softmax(s);
           const zi = new Float64Array(dh);
-          for (let j = 0; j <= i; j++) for (let c = 0; c < dh; c++) zi[c] += a[j] * v[j][c];
+          for (let j = 0; j <= last; j++) for (let c = 0; c < dh; c++) zi[c] += a[j] * v[j][c];
           // this head's slice of W_O maps its dh numbers back into the D-wide stream
           const o = new Float64Array(D);
           const wo = P('Wo').data;

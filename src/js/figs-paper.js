@@ -72,7 +72,7 @@
     return el('div', { class: 'pm' + (o.cols ? '' : ' nocols') + (o.wide ? ' wide' : '') + (o.cls ? ' ' + o.cls : '') },
       el('div', { class: 'pm-name' }, el('span', { class: 'pm-nm' }, o.name), o.shape ? el('span', { class: 'pm-shape', text: o.shape }) : null), t);
   }
-  App.mat = mat;       // the tasks in section 13 draw their tables with the same component
+  App.mat = mat;       // other sections draw their tables, planes and Excel boxes with the same components
   const op = (...kids) => el('div', { class: 'pp-op' }, kids);
   const decimals = (M) => M.some((r) => r.some((x) => Number.isFinite(x) && !whole(x)));
 
@@ -134,6 +134,9 @@
     el('div', { class: 'pp-xl-row' }, el('span', { text: 'English' }), el('code', { html: en })),
     el('div', { class: 'pp-xl-row' }, el('span', { text: 'Norwegian' }), el('code', { html: nb })),
     note ? el('p', { class: 'pp-xl-note' }, note) : null);
+
+  App.plane = plane;
+  App.excelBox = excel;
 
   figure('fig-paper', (root) => {
     const body = $('.fig-body', root);

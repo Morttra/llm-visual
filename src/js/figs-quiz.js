@@ -1,5 +1,5 @@
 /* ---------------------------------------------------------------------------
-   Section 13, exam practice: draws the tasks that quiz.js describes, takes the
+   Section 15, exam practice: draws the tasks that quiz.js describes, takes the
    answers, marks them and shows the working. One task at a time.
 --------------------------------------------------------------------------- */
 (() => {
@@ -15,7 +15,8 @@
     match: ['Pair up', 'kobling', 'Choose a description for each item.'],
   };
   const SECTION = { paper: 'Attention on paper', attention: 'Attention', machine: 'The machine in one picture', readout: 'From vector back to token', vectors: 'Tokens become vectors',
-    stream: 'The stream that carries everything', mlp: 'The MLP', training: 'Where the numbers come from', rag: 'Why putting text in the prompt works' };
+    stream: 'The stream that carries everything', mlp: 'The MLP', training: 'Where the numbers come from', rag: 'Why putting text in the prompt works',
+    bert: 'BERT', classic: 'Before the transformer', ngram: 'n-grams', tfidf: 'tf-idf', skipgram: 'Skip-gram', word2vec: 'word2vec' };
   const html = (s, tag = 'span', cls) => el(tag, { html: s, class: cls });
   const pts = (x) => n(Math.round(x * 100) / 100);
 
@@ -63,7 +64,7 @@
   }
   function block(bk) {
     if (typeof bk === 'string') return html(bk, 'p');
-    if (bk.vecs) return el('div', { class: 'qz-vecs' }, bk.vecs.map(([name, token, v]) => el('div', { class: 'qz-vec' }, html(name, 'span', 'qz-vn'), token ? el('span', { class: 'tok', text: token }) : null, el('span', { class: 'qz-vv', text: '= ' + vt(v) }))));
+    if (bk.vecs) return el('div', { class: 'qz-vecs' }, bk.vecs.map(([name, token, v]) => el('div', { class: 'qz-vec' }, html(name, 'span', 'qz-vn'), token ? el('span', { class: 'tok', text: token }) : null, el('span', { class: 'qz-vv', text: '= ' + (v.length === 1 ? n(v[0]) : vt(v)) }))));
     if (bk.mat) return matrix(bk);
     if (bk.bars) return bars(bk.bars);
     if (bk.block) return blockDiagram();
@@ -127,7 +128,7 @@
           inp.addEventListener('input', () => { answer[i] = inp.value; refresh(); });
           inp.addEventListener('keydown', (e) => { if (e.key === 'Enter' && ready(t)) check(); });
           ans.append(el('div', { class: 'qz-field' }, el('label', { for: id, text: fl.label }), inp,
-            checked ? el('span', { class: 'qz-mark ' + (ok ? 'ok' : 'no') }, ok ? 'Right' : ['Not right. Answer: ', el('b', { text: fl.tol === 0 ? n(fl.ans) : f(fl.ans) })]) : null));
+            checked ? el('span', { class: 'qz-mark ' + (ok ? 'ok' : 'no') }, ok ? 'Right' : ['Not right. Answer: ', el('b', { text: Q.shown(fl) })]) : null));
         });
       } else if (t.kind === 'single' || t.kind === 'multi') {
         const type = t.kind === 'single' ? 'radio' : 'checkbox';

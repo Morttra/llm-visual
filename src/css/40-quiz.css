@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Section 13, exam practice. Green and red are used for right and wrong
+   Section 15, exam practice. Green and red are used for right and wrong
    only, and always next to a word or a mark that says the same thing.
    ========================================================================== */
 .qz-top { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; justify-content: space-between; }

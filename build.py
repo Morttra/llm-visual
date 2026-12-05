@@ -14,8 +14,8 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(ROOT, "src")
 OUT = os.path.join(ROOT, sys.argv[1] if len(sys.argv) > 1 else "index.html")
 
-JS_ORDER = ["model.js", "world.js", "bpe.js", "paper.js", "quiz.js", "core.js", "figs-basics.js", "figs-machine.js",
-            "figs-attention.js", "figs-paper.js", "figs-rest.js", "figs-quiz.js", "main.js"]
+JS_ORDER = ["model.js", "world.js", "bpe.js", "paper.js", "classic.js", "quiz.js", "core.js", "figs-basics.js", "figs-machine.js",
+            "figs-attention.js", "figs-paper.js", "figs-rest.js", "figs-classic.js", "figs-w2v.js", "figs-bert.js", "figs-quiz.js", "main.js"]
 
 FONTS = [
     ("Atkinson Hyperlegible Next", "normal", "200 800", "atkinson-hyperlegible-next-latin-wght-normal.woff2"),
@@ -60,7 +60,8 @@ def main():
     html = html.replace("<!--SECTIONS-->", sections)
     html = html.replace("/*FONTS*/", fonts_css())
     html = html.replace("/*CSS*/", css)
-    html = html.replace("/*WEIGHTS*/", "const TL_PACK = " + weights + ";")
+    bert = open(os.path.join(SRC, "bert.json"), encoding="utf-8").read()
+    html = html.replace("/*WEIGHTS*/", "const TL_PACK = " + weights + ";\nconst TB_PACK = " + bert + ";")
     html = html.replace("/*JS*/", "\n".join(js).replace("</script", "<\\/script"))
     left = re.findall(r"/\*(?:FONTS|CSS|WEIGHTS|JS)\*/|<!--SECTIONS-->", html)
     assert not left, left

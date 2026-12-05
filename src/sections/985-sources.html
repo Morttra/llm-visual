@@ -1,10 +1,13 @@
-<h2 id="sources"><span class="sec-n">16</span>Sources and further reading</h2>
+<h2 id="sources"><span class="sec-n">18</span>Sources and further reading</h2>
 <p class="small">The papers the statements on this page rest on.</p>
 <ol class="refs">
   <li>Vaswani, A., Shazeer, N., Parmar, N., Uszkoreit, J., Jones, L., Gomez, A. N., Kaiser, Ł., &amp; Polosukhin, I. (2017). Attention is all you need. <i>Advances in Neural Information Processing Systems, 30</i>. <a href="https://arxiv.org/abs/1706.03762">arxiv.org/abs/1706.03762</a><br><span class="muted">The transformer, the attention formula, and the reason for dividing by √d<sub>k</sub>.</span></li>
   <li>Radford, A., Wu, J., Child, R., Luan, D., Amodei, D., &amp; Sutskever, I. (2019). <i>Language models are unsupervised multitask learners</i>. OpenAI. <a href="https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf">cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf</a><br><span class="muted">GPT-2: the decoder-only design with layer norm in front of each part, which the model on this page follows.</span></li>
   <li>Brown, T. B., Mann, B., Ryder, N., Subbiah, M., Kaplan, J., Dhariwal, P., and 25 others (2020). Language models are few-shot learners. <i>Advances in Neural Information Processing Systems, 33</i>. <a href="https://arxiv.org/abs/2005.14165">arxiv.org/abs/2005.14165</a><br><span class="muted">GPT-3 and its sizes.</span></li>
   <li>Devlin, J., Chang, M.-W., Lee, K., &amp; Toutanova, K. (2019). BERT: Pre-training of deep bidirectional transformers for language understanding. <i>Proceedings of NAACL-HLT 2019</i>, 4171–4186. <a href="https://doi.org/10.18653/v1/N19-1423">doi.org/10.18653/v1/N19-1423</a><br><span class="muted">The encoder-only arrangement.</span></li>
+  <li>Mikolov, T., Chen, K., Corrado, G., &amp; Dean, J. (2013). <i>Efficient estimation of word representations in vector space</i>. arXiv preprint. <a href="https://arxiv.org/abs/1301.3781">arxiv.org/abs/1301.3781</a></li>
+  <li>Mikolov, T., Sutskever, I., Chen, K., Corrado, G. S., &amp; Dean, J. (2013). Distributed representations of words and phrases and their compositionality. <i>Advances in Neural Information Processing Systems, 26</i>. <a href="https://arxiv.org/abs/1310.4546">arxiv.org/abs/1310.4546</a></li>
+  <li>Spärck Jones, K. (1972). A statistical interpretation of term specificity and its application in retrieval. <i>Journal of Documentation, 28</i>(1), 11–21. <a href="https://doi.org/10.1108/eb026526">doi.org/10.1108/eb026526</a></li>
   <li>Sennrich, R., Haddow, B., &amp; Birch, A. (2016). Neural machine translation of rare words with subword units. <i>Proceedings of ACL 2016</i>, 1715–1725. <a href="https://doi.org/10.18653/v1/P16-1162">doi.org/10.18653/v1/P16-1162</a><br><span class="muted">Byte-pair encoding for subword tokens.</span></li>
   <li>He, K., Zhang, X., Ren, S., &amp; Sun, J. (2016). Deep residual learning for image recognition. <i>Proceedings of CVPR 2016</i>, 770–778. <a href="https://doi.org/10.1109/CVPR.2016.90">doi.org/10.1109/CVPR.2016.90</a><br><span class="muted">Residual connections.</span></li>
   <li>Ba, J. L., Kiros, J. R., &amp; Hinton, G. E. (2016). <i>Layer normalization</i>. arXiv preprint. <a href="https://arxiv.org/abs/1607.06450">arxiv.org/abs/1607.06450</a></li>
@@ -17,6 +20,8 @@
 </ol>
 
 <p class="small">The names of the spreadsheet functions in section 6 follow Microsoft (2026). <i>Excel-funksjoner (alfabetisk)</i>. Microsoft Støtte. <a href="https://support.microsoft.com/nb-NO/Excel/excel-functions-alphabetical">support.microsoft.com/nb-NO/Excel/excel-functions-alphabetical</a>, read December 2026. The note on entering MMULT in older versions follows Microsoft (2026). <i>MMULT function</i>. Microsoft Support. <a href="https://support.microsoft.com/en-US/excel/functions/mmult-function">support.microsoft.com/en-US/excel/functions/mmult-function</a></p>
+
+<p class="small">Sections 13 and 14 follow the formulas of Jurafsky and Martin (2026), listed below: chapter 3 for n-grams, smoothing and perplexity, chapter 5 for skip-gram with negative sampling, chapter 9 for BERT, and chapter 11 for tf-idf. The worksheets reproduce the worked numbers of chapters 3 and 11, and <code>tests/classic.js</code> checks that they do.</p>
 
 <h3>Where to go next</h3>
 <ul class="refs">

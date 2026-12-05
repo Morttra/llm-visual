@@ -403,17 +403,212 @@ const Quiz = (() => {
       why: [parts[k][2]] };
   };
 
+  // ====================================================================
+  // Older methods and BERT (sections 13 and 14)
+  // ====================================================================
+  const Cl = typeof Classic !== 'undefined' ? Classic : require('./classic.js');
+  T.ng_prob = (r) => {
+    const [C, c] = pick(r, [[40, 10], [50, 20], [20, 5], [80, 20], [200, 30], [25, 4], [60, 45], [8, 2]]), [a, w] = pick(r, [['likes', 'milk'], ['keeps', 'hens'], ['Kari', 'orders'], ['the', 'bank']]);
+    return { kind: 'num', topic: 'A bigram probability from counts', sec: 'ngram', data: { C, c },
+      q: ['In a training text, ' + tk(a) + ' occurs ' + C + ' times, and ' + c + ' of those times it is followed by ' + tk(w) + '. What probability does a bigram model without smoothing give to ' + tk(w) + ' after ' + tk(a) + '?'],
+      fields: [{ label: 'P(' + w + ' | ' + a + ')', ans: c / C }],
+      why: ['Count of the pair divided by the count of the first token: ' + c + ' ∕ ' + C + ' = <b>' + n(c / C) + '</b>.'] };
+  };
+  T.ng_sent = (r) => {
+    const toks = pick(r, SENT), ps = [pick(r, [0.5, 0.25, 0.2]), pick(r, [0.5, 0.4, 0.8]), pick(r, [0.5, 0.25, 0.1]), pick(r, [1, 0.5, 0.8])];
+    const seq = ['&lt;s&gt;', ...toks, '&lt;/s&gt;'], p = ps.reduce((x, y) => x * y, 1);
+    return { kind: 'num', topic: 'The probability of a sentence', sec: 'ngram', data: { ps },
+      q: ['A bigram model has these probabilities:', { vecs: ps.map((x, i) => ['P(' + seq[i + 1] + ' | ' + seq[i] + ')', '', [x]]) }, 'What probability does it give to the sentence ' + tk(toks.join(' ')) + '? Give four decimals.'],
+      fields: [{ label: 'probability', ans: p, tol: 0.00006, dec: 4 }],
+      why: ['Multiply the bigram probabilities along the sentence, the end mark included: ' + ps.map((x) => n(x)).join(' · ') + ' = <b>' + n(p, 4) + '</b>.'] };
+  };
+  T.ng_pp = (r) => {
+    const [p, N] = pick(r, [[0.001, 3], [0.0001, 4], [0.0625, 4], [0.008, 3], [0.04, 2], [0.000001, 3], [0.015625, 3], [0.25, 2], [0.01, 2]]);
+    return { kind: 'num', topic: 'Perplexity', sec: 'ngram', data: { p, N },
+      q: ['A language model gives a test sentence the probability ' + String(p) + '. Counting the end mark, ' + N + ' tokens were predicted. What is the perplexity of the model on this sentence?'],
+      fields: [{ label: 'perplexity', ans: Math.pow(p, -1 / N) }],
+      why: ['Perplexity is the probability to the power of −1 ∕ N: ' + String(p) + '<sup>−1∕' + N + '</sup> = <b>' + n(Math.pow(p, -1 / N)) + '</b>.',
+        'Read it as: the model was as unsure as if it had ' + n(Math.pow(p, -1 / N)) + ' equally likely tokens to choose from at every step. ' + xl('=' + String(p) + '^(-1/' + N + ')')] };
+  };
+  T.ng_laplace = (r) => {
+    const [C, V] = pick(r, [[8, 12], [5, 20], [8, 32], [18, 32], [30, 20], [50, 50], [60, 40], [15, 10]]), c = int(r, 0, 4);
+    return { kind: 'num', topic: 'Add-one smoothing', sec: 'ngram', data: { C, V, c },
+      q: ['In a training text, ' + tk('orders') + ' occurs ' + C + ' times and is followed by ' + tk('cocoa') + ' ' + c + (c === 1 ? ' time' : ' times') + '. The vocabulary has ' + V + ' tokens. What is P(cocoa | orders) with add-one smoothing? Give three decimals.'],
+      fields: [{ label: 'P(cocoa | orders)', ans: (c + 1) / (C + V), tol: 0.0006, dec: 3 }],
+      why: ['Add 1 to the count and the size of the vocabulary to the total: (' + c + ' + 1) ∕ (' + C + ' + ' + V + ') = ' + (c + 1) + ' ∕ ' + (C + V) + ' = <b>' + n((c + 1) / (C + V), 3) + '</b>.',
+        'Without smoothing it would be ' + c + ' ∕ ' + C + ' = ' + n(c / C, 3) + '.'] };
+  };
+  T.tf_idf = (r) => {
+    const N = pick(r, [100, 1000, 10000]), df = pick(r, [1, 10, 100].filter((x) => x < N)), raw = r() < 0.35, count = raw ? pick(r, [2, 3, 5]) : pick(r, [1, 10, 100]);
+    const tf = raw ? count : 1 + Math.log10(count), idf = Math.log10(N / df);
+    return { kind: 'num', topic: 'A tf-idf weight', sec: 'tfidf', data: { N, df, count, raw },
+      q: ['A collection has ' + N + ' documents. The term ' + tk('goats') + ' occurs in ' + df + ' of them, and ' + count + (count === 1 ? ' time' : ' times') + ' in document d.',
+        'What is the tf-idf weight of the term in d? Use ' + (raw ? 'tf = the count itself' : 'tf = 1 + log<sub>10</sub> of the count') + ' and idf = log<sub>10</sub>(N ∕ df).'],
+      fields: [{ label: 'tf-idf', ans: tf * idf }],
+      why: [(raw ? 'tf = ' + count + '.' : 'tf = 1 + log<sub>10</sub>(' + count + ') = 1 + ' + n(Math.log10(count)) + ' = ' + n(tf) + '.'), 'idf = log<sub>10</sub>(' + N + ' ∕ ' + df + ') = log<sub>10</sub>(' + (N / df) + ') = ' + n(idf) + '.',
+        'tf × idf = ' + n(tf) + ' × ' + n(idf) + ' = <b>' + n(tf * idf) + '</b>. ' + xl('=LOG10(' + N + '/' + df + ')')] };
+  };
+  T.tf_cos = (r) => {
+    const pools = [[[3, 4, 0], [4, 3, 0], [0, 3, 4], [0, 4, 3], [4, 0, 3], [3, 0, 4]], [[1, 2, 2], [2, 1, 2], [2, 2, 1]], [[2, 3, 6], [3, 6, 2], [6, 2, 3], [6, 3, 2]]];
+    let a, c;
+    do { a = pick(r, pick(r, pools)); c = pick(r, pick(r, pools)); } while (String(a) === String(c));
+    const la = Math.hypot(...a), lc = Math.hypot(...c), cs = dot(a, c) / (la * lc);
+    return { kind: 'num', topic: 'Query against document', sec: 'tfidf', data: { a, c },
+      q: ['Over a vocabulary of three terms, a query has the tf-idf vector q = ' + vt(a) + ' and a document the vector d = ' + vt(c) + '. What is their cosine similarity? Give two decimals.'],
+      fields: [{ label: 'cosine', ans: cs }],
+      why: ['Dot product: ' + prod(a, c) + ' = ' + n(dot(a, c)) + '.', 'Lengths: |q| = √(' + a.map((x) => n(x * x)).join(' + ') + ') = ' + n(la) + ' and |d| = √(' + c.map((x) => n(x * x)).join(' + ') + ') = ' + n(lc) + '.',
+        'Cosine: ' + n(dot(a, c)) + ' ∕ (' + n(la) + ' · ' + n(lc) + ') = <b>' + f(cs) + '</b>.'] };
+  };
+  T.sg_pairs = (r) => {
+    const m = int(r, 5, 9), L = int(r, 1, 3), ans = Cl.pairs(m, L).length;
+    return { kind: 'num', topic: 'Skip-gram: counting the pairs', sec: 'skipgram', data: { m, L },
+      q: ['A sentence has ' + m + ' words. Skip-gram runs over it with a window of ' + L + (L === 1 ? ' word' : ' words') + ' to each side. How many positive (target, context) pairs does the sentence give?'],
+      fields: [{ label: 'number of pairs', ans, tol: 0 }],
+      why: ['A word in the middle has ' + (2 * L) + ' neighbours in its window. Words near the ends have fewer, because the window is cut off there.',
+        'Word by word: ' + Array.from({ length: m }, (_, t) => Math.min(m - 1, t + L) - Math.max(0, t - L)).join(' + ') + ' = <b>' + ans + '</b>.'] };
+  };
+  T.sg_sigmoid = (r) => {
+    let w, c;
+    do { w = [int(r, -2, 4) / 2, int(r, -2, 4) / 2]; c = [int(r, -2, 4) / 2, int(r, -2, 4) / 2]; } while (!w.some(Boolean) || !c.some(Boolean) || Math.abs(dot(w, c)) > 3 || dot(w, c) === 0);
+    const d = dot(w, c);
+    return { kind: 'num', topic: 'Skip-gram: is it a neighbour?', sec: 'skipgram', data: { w, c },
+      q: ['In a skip-gram model, the target ' + tk('milk') + ' has the vector w = ' + vt(w) + ', and ' + tk('likes') + ' as a context word has the vector c = ' + vt(c) + '.',
+        'Which probability does the model give to ' + tk('likes') + ' being a real neighbour of ' + tk('milk') + '? Give two decimals.'],
+      fields: [{ label: 'P(+ | w, c)', ans: Cl.sigmoid(d) }],
+      why: ['Dot product: c·w = ' + prod(c, w) + ' = ' + n(d) + '.', 'Sigmoid: 1 ∕ (1 + e<sup>' + n(-d) + '</sup>) = 1 ∕ (1 + ' + f(Math.exp(-d)) + ') = <b>' + f(Cl.sigmoid(d)) + '</b>.', xl('=1/(1+EXP(' + String(-d) + '))', '=1/(1+EKSP(' + String(-d).replace('.', ',') + '))')] };
+  };
+  T.sg_loss = (r) => {
+    const a = pick(r, [0.5, 1, 2, 3]), b = pick(r, [-2, -1, 0, 0.5, 1]);
+    const lp = -Math.log(Cl.sigmoid(a)), ln = -Math.log(Cl.sigmoid(-b));
+    return { kind: 'num', hard: true, topic: 'Skip-gram: the loss', sec: 'skipgram', data: { a, b },
+      q: ['One training example of skip-gram has one true context word and one noise word. With the target’s vector, the true context word has the dot product ' + n(a) + ' and the noise word the dot product ' + n(b) + '.',
+        'What is the loss of this example? Use the natural logarithm and give two decimals.'],
+      fields: [{ label: 'loss', ans: lp + ln }],
+      why: ['The true pair should get a probability near 1: −ln σ(' + n(a) + ') = −ln(' + f(Cl.sigmoid(a), 3) + ') = ' + f(lp, 3) + '.',
+        'The noise pair should get one near 0, so its part is −ln σ(−(' + n(b) + ')) = −ln(' + f(Cl.sigmoid(-b), 3) + ') = ' + f(ln, 3) + '.', 'Sum: <b>' + f(lp + ln) + '</b>.'] };
+  };
+  T.w2v_analogy = (r) => {
+    const man = vec2(r, 0, 2), d = [int(r, -1, 1), int(r, 1, 3)], k = [int(r, 2, 4), int(r, -1, 1)];
+    const woman = [man[0] + d[0], man[1] + d[1]], king = [man[0] + k[0], man[1] + k[1]], ans = [king[0] - man[0] + woman[0], king[1] - man[1] + woman[1]];
+    return { kind: 'num', topic: 'Arithmetic with word vectors', sec: 'word2vec', data: { man, woman, king },
+      q: ['Three words have these vectors:', { vecs: [['v', 'man', man], ['v', 'woman', woman], ['v', 'king', king]] }, 'Where does <i>king</i> − <i>man</i> + <i>woman</i> land?'],
+      fields: [{ label: '1st number', ans: ans[0], tol: 0 }, { label: '2nd number', ans: ans[1], tol: 0 }],
+      why: ['Number by number: ' + vt(king) + ' − ' + vt(man) + ' + ' + vt(woman) + ' = <b>' + vt(ans) + '</b>.',
+        'With real word2vec vectors the word nearest to that point is often <i>queen</i>: the step from <i>man</i> to <i>woman</i> is roughly the same as the step from <i>king</i> to <i>queen</i>.'] };
+  };
+  T.bert_count = (r) => {
+    const n0 = pick(r, [200, 400, 600, 1000, 2000]), ch = n0 * 0.15;
+    return { kind: 'num', topic: 'BERT’s masking recipe', sec: 'bert', data: { n0 },
+      q: ['A text of ' + n0 + ' tokens is prepared as a training example for BERT, with the proportions of the original recipe. How many tokens are chosen to be predicted? How many of them are replaced by [MASK], and how many by a random token?'],
+      fields: [{ label: 'chosen', ans: ch, tol: 0 }, { label: 'replaced by [MASK]', ans: ch * 0.8, tol: 0 }, { label: 'replaced by a random token', ans: ch * 0.1, tol: 0 }],
+      why: ['15% are chosen: 0.15 · ' + n0 + ' = <b>' + n(ch) + '</b>.', 'Of the chosen, 80% become [MASK]: 0.8 · ' + n(ch) + ' = <b>' + n(ch * 0.8) + '</b>. 10% become a random token: <b>' + n(ch * 0.1) + '</b>. The last 10%, ' + n(ch * 0.1) + ' tokens, are left as they are.',
+        'The loss is computed on all ' + n(ch) + ' chosen tokens and on no others.'] };
+  };
+  T.bert_loss = (r) => {
+    const ps = shuffle(r, [0.9, 0.8, 0.5, 0.25, 0.2, 0.1]).slice(0, 3), ls = ps.map((p) => -Math.log(p));
+    return { kind: 'num', topic: 'BERT’s loss', sec: 'bert', data: { ps },
+      q: ['In a training text, three positions were chosen. BERT gives the original tokens at those positions the probabilities ' + ps.map((p) => n(p)).join(', ') + '. What is the loss for this text? Use the natural logarithm and give two decimals.'],
+      fields: [{ label: 'loss', ans: sum(ls) / 3 }],
+      why: ['Minus the logarithm of each probability: ' + ps.map((p, i) => '−ln(' + n(p) + ') = ' + f(ls[i], 3)).join(', ') + '.', 'The loss is their average: (' + ls.map((x) => f(x, 3)).join(' + ') + ') ∕ 3 = <b>' + f(sum(ls) / 3) + '</b>. Positions that were not chosen do not count.'] };
+  };
+
+  Object.assign(POOLS, {
+    c_ngram: ['n-gram models', 'ngram', 'Which statements about n-gram language models are right?', [
+      ['A bigram model predicts a token from the one token before it.', 1],
+      ['Without smoothing, a bigram that never occurred in the training text gets probability 0.', 1],
+      ['Add-one smoothing takes probability from n-grams that were seen and gives it to those that were not.', 1],
+      ['A lower perplexity on a test text means the model predicted that text better.', 1],
+      ['A trigram model needs less training text than a bigram model.', 0, 'It needs far more: there are many more possible trigrams, and most are rare.'],
+      ['Perplexity is the probability the model gives to the test text.', 0, 'It is the inverse of that probability, with the length taken out: P to the power of −1 ∕ N.'],
+      ['A bigram model can use a word that stood twenty tokens earlier.', 0, 'It looks one token back and no further. That is its Markov assumption.'],
+      ['Smoothing makes all n-grams equally likely.', 0, 'Seen n-grams stay more likely than unseen ones. Smoothing only keeps the unseen ones above 0.']]],
+    c_tfidf: ['tf-idf', 'tfidf', 'Which statements about tf-idf are right?', [
+      ['A term that occurs in every document gets an idf of 0.', 1],
+      ['The rarer a term is in the collection, the higher its idf.', 1],
+      ['A tf-idf vector has one number for every term of the vocabulary, and most of them are 0.', 1],
+      ['Cosine similarity keeps a long document from winning only because it is long.', 1],
+      ['tf-idf knows that “cocoa” and “hot chocolate” mean nearly the same.', 0, 'It matches terms, not meanings. Different words are different dimensions.'],
+      ['Changing the order of the words in a document changes its tf-idf vector.', 0, 'Only the counts matter. The order is thrown away.'],
+      ['idf is worked out separately for each document.', 0, 'idf belongs to a term and is the same in every document of the collection. tf is the part that differs from document to document.'],
+      ['A term gets a high weight when it is common in all documents.', 0, 'Then its idf is low. The weight is high when the term is frequent here and rare elsewhere.']]],
+    c_w2v: ['Skip-gram and word2vec', 'skipgram', 'Which statements about word2vec and skip-gram are right?', [
+      ['Skip-gram learns from running text without any labels.', 1],
+      ['The score of a word pair is the sigmoid of the dot product of two vectors.', 1],
+      ['Negative samples are words drawn at random to play the part of non-neighbours.', 1],
+      ['After training, the yes-or-no model is discarded and the vectors are kept.', 1],
+      ['Words that occur in similar surroundings get similar vectors.', 1],
+      ['word2vec gives a word a different vector in every sentence.', 0, 'Its vectors are static: one per word, whatever the sentence.'],
+      ['A word2vec vector has one number for every word of the vocabulary.', 0, 'That describes a tf-idf vector. A word2vec vector is short and dense: a few hundred numbers.'],
+      ['Skip-gram guesses a word from its neighbours, and CBOW the neighbours from the word.', 0, 'It is the other way round.'],
+      ['Negative sampling removes rare words from the vocabulary.', 0, 'It supplies examples of words that do not belong together.']]],
+    c_bert: ['BERT', 'bert', 'Which statements about BERT are right?', [
+      ['Its attention has no causal mask.', 1],
+      ['It is trained to restore tokens that were hidden.', 1],
+      ['In training, the loss is computed only at the chosen positions.', 1],
+      ['The final vector of [CLS] can be used to classify a whole text.', 1],
+      ['The same word gets different vectors in different sentences.', 1],
+      ['It is trained to predict the next token.', 0, 'That is the decoder’s task. BERT restores hidden tokens.'],
+      ['Every token chosen in training is replaced by [MASK].', 0, '80% are. 10% are replaced by a random token and 10% are left as they are.'],
+      ['It is a decoder, like GPT.', 0, 'It is an encoder: every token reads the whole text.'],
+      ['It is well suited to writing long texts token by token.', 0, 'It needs to see both sides of a gap, so it cannot write from left to right.']]],
+  });
+  for (const id of ['c_ngram', 'c_tfidf', 'c_w2v', 'c_bert']) {
+    const [topic, sec, q, pool] = POOLS[id];
+    T[id] = (r) => {
+      const nt = int(r, 2, 3);
+      const opts = shuffle(r, shuffle(r, pool.filter((s) => s[1])).slice(0, nt).concat(shuffle(r, pool.filter((s) => !s[1])).slice(0, 5 - nt)));
+      return { kind: 'multi', topic, sec, q: [q + ' Tick all that are right.'], options: opts.map(([t, ok, why]) => ({ t, ok: !!ok, why: why || '' })), why: [] };
+    };
+  }
+  T.c_static = single('Static and contextual vectors', 'word2vec', 'Which of these gives the word “bank” exactly the same vector in “the river bank” and in “the bank failed”?',
+    'word2vec', ['BERT, after its last layer', 'A GPT-style decoder, after its last layer', 'None of them'],
+    'word2vec stores one vector per word. In a transformer, encoder or decoder, each layer rewrites a token’s vector with what attention reads from the rest of the sentence.');
+  T.c_markov = single('Markov assumption', 'ngram', 'What does a bigram model assume?',
+    'That the next token depends only on the token before it', ['That all tokens are equally likely', 'That the order of the tokens does not matter', 'That every sentence has the same length'],
+    'This is the Markov assumption. It makes counting possible, and it is why the model forgets everything further back than one token.');
+  T.c_idf0 = single('idf', 'tfidf', 'A term occurs in every document of a collection. Why is its tf-idf weight 0 everywhere?',
+    'Its idf is log(N ∕ N) = 0, and the weight is tf times idf.', ['Its tf is 0, because it is too common to count.', 'The cosine removes it.', 'It is deleted from the vocabulary before counting.'],
+    'A term that is everywhere cannot tell one document from another. idf measures exactly that, and log of 1 is 0.');
+  T.c_methods = match('What each method does', 'classic', 'Pair each method with what it does.', [
+    ['n-gram model', 'predicts the next token from counts of short runs of tokens'],
+    ['tf-idf', 'weights a term by how frequent it is in a document and how rare in the collection'],
+    ['Skip-gram', 'learns word vectors by telling real neighbours from random words'],
+    ['CBOW', 'learns word vectors by guessing a word from the words around it'],
+    ['BERT', 'restores hidden tokens, reading the text on both sides of them'],
+    ['GPT-style decoder', 'predicts the next token, reading only what came before']], 4,
+    'The n-gram model and tf-idf count. The other four learn by prediction: skip-gram and CBOW one fixed vector per word, BERT and a GPT-style decoder a new vector for every token in its sentence.');
+  T.c_sgsteps = order('One skip-gram example', 'skipgram', 'Put the steps of one training example of skip-gram with negative sampling in the right order.',
+    ['Take a target word and one word from its window.', 'Draw a few noise words at random.', 'Take the sigmoid of the dot product of the target with each of these words.', 'Compute the loss from those probabilities.', 'Move the vectors a small step in the direction that lowers the loss.'],
+    'Positive pair, negative pairs, probabilities, loss, update. Then the next pair.');
+  T.c_tfsteps = order('From documents to a ranking', 'tfidf', 'Put the steps of a tf-idf search in the right order.',
+    ['Count how often each term occurs in each document.', 'Turn the counts into tf, and work out the idf of every term.', 'Multiply tf by idf to get a vector for each document and for the query.', 'Take the cosine of the query vector with every document vector.', 'Rank the documents by that cosine.'],
+    'Counts, weights, vectors, cosines, ranking. For the documents, the first three steps can be done once, before any query arrives.');
+  T.c_pattern = (r) => {
+    const toks = pick(r, SENT4), N = 4;
+    const causal = randomA(r, N);
+    const full = Array.from({ length: N }, () => { const raw = Array.from({ length: N }, () => Math.exp(r() * 2.5)), cents = raw.map((x) => Math.round(x / sum(raw) * 100)); cents[cents.indexOf(Math.max(...cents))] += 100 - sum(cents); return cents.map((x) => x / 100); });
+    const self = Array.from({ length: N }, (_, i) => Array.from({ length: N }, (_, j) => (i === j ? 1 : 0)));
+    const order3 = shuffle(r, [['full', full], ['causal', causal], ['self', self]]);
+    return { kind: 'single', figure: true, topic: 'Attention patterns', sec: 'bert', data: { order: order3.map((x) => x[0]), mats: order3.map((x) => x[1]) },
+      q: ['Three attention matrices for ' + tk(toks.join(' ')) + ':'].concat(order3.map((x, i) => ({ mat: x[1], rows: toks, cols: toks, name: 'ABC'[i], heat: true })), ['Which one can come from BERT but not from a decoder?']),
+      options: order3.map((x, i) => ({ t: 'ABC'[i], ok: x[0] === 'full' })),
+      why: ['Matrix ' + 'ABC'[order3.findIndex((x) => x[0] === 'full')] + ' has weights above the diagonal: tokens read tokens that come after them. A decoder’s causal mask forbids that, and BERT has no such mask. The other two have nothing above the diagonal, so either kind of model could have produced them.'] };
+  };
+
   // ------------------------------------------------------------- sets
   const IDS = Object.keys(T);
   const BANK = {
     num: ['wsum', 'score', 'softmax', 'mask', 'project', 'chain', 'temp', 'topk', 'topp', 'count', 'loss', 'cosine', 'resid'],
     single: IDS.filter((k) => k.startsWith('s_')), multi: IDS.filter((k) => k.startsWith('m_')),
     order: IDS.filter((k) => k.startsWith('o_')), match: IDS.filter((k) => k.startsWith('x_')), fig: IDS.filter((k) => k.startsWith('f_')),
+    more_num: ['ng_prob', 'ng_sent', 'ng_pp', 'ng_laplace', 'tf_idf', 'tf_cos', 'sg_pairs', 'sg_sigmoid', 'sg_loss', 'w2v_analogy', 'bert_count', 'bert_loss'],
+    more_con: IDS.filter((k) => k.startsWith('c_')),
   };
   const MODES = {
     mixed: { label: 'Mixed set', take: [['num', 5], ['multi', 2], ['single', 2], ['order', 1], ['match', 1], ['fig', 1]] },
     calc: { label: 'Only calculations', take: [['num', 8]] },
     concept: { label: 'Only concepts', take: [['multi', 3], ['single', 2], ['order', 1], ['match', 1], ['fig', 1]] },
+    more: { label: 'Older methods and BERT', take: [['more_num', 6], ['more_con', 4]] },
   };
   const CORE = ['wsum', 'softmax', 'mask'];     // every set with calculations has these three
   function make(id, seed) {
@@ -432,13 +627,16 @@ const Quiz = (() => {
       if (kind === 'num') pool = CORE.concat(pool.filter((x) => !CORE.includes(x)));
       ids.push(...pool.slice(0, k));
     }
-    const nums = shuffle(r, ids.filter((id) => BANK.num.includes(id))), rest = shuffle(r, ids.filter((id) => !BANK.num.includes(id)));
+    const isNum = (id) => BANK.num.includes(id) || BANK.more_num.includes(id);
+    const nums = shuffle(r, ids.filter(isNum)), rest = shuffle(r, ids.filter((id) => !isNum(id)));
     const out = [];
     while (nums.length || rest.length) { if (nums.length) out.push(nums.shift()); if (rest.length) out.push(rest.shift()); }
     return out;
   }
 
   // ----------------------------------------------------------- marking
+  /** How an exact answer is written out: with the decimals the task asked for. */
+  const shown = (fl) => (fl.tol === 0 ? n(fl.ans) : f(fl.ans, fl.dec || 2));
   const parseNum = (s) => { const t = String(s == null ? '' : s).trim().replace(/\s+/g, '').replace('−', '-').replace(',', '.'); return t === '' ? NaN : Number(t); };
   /** Points for an answer, between 0 and 1, and what was right. */
   function grade(t, ans) {
@@ -456,6 +654,6 @@ const Quiz = (() => {
     return { score: ok.filter(Boolean).length / ok.length, ok };
   }
 
-  return { T, BANK, MODES, make, plan, grade, parseNum, fmt: { f, n, vt } };
+  return { T, BANK, MODES, make, plan, grade, parseNum, shown, fmt: { f, n, vt } };
 })();
 if (typeof module !== 'undefined') module.exports = Quiz;
